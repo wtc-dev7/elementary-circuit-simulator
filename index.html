@@ -96,12 +96,39 @@
             <button id="zoomResetBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold mono text-slate-300" title="點擊恢復 100%">
                 100%
             </button>
+
+            <!-- 文字大小縮放按鈕 -->
+            <div class="flex items-center rounded-xl bg-[#1e2433] border border-slate-700 overflow-hidden">
+                <button id="fontDownBtn" class="tool-btn px-2 py-1.5 hover:bg-[#283044] text-xs font-bold text-slate-300 border-r border-slate-700" title="縮小文字">字-</button>
+                <button id="fontUpBtn" class="tool-btn px-2 py-1.5 hover:bg-[#283044] text-xs font-bold text-slate-200" title="放大文字">字+</button>
+            </div>
+
+            <!-- 音效開關按鈕 -->
+            <button id="soundToggleBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold flex items-center gap-1 text-emerald-300" title="開啟或關閉音效">
+                <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-4 h-4 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+                <span id="soundToggleText" class="hidden sm:inline">音效</span>
+            </button>
         </div>
     </header>
 
     <!-- 主實驗室畫布 -->
     <main class="relative flex-1 w-full h-full overflow-hidden">
         <canvas id="labCanvas"></canvas>
+
+        <!-- 左下角浮水印 -->
+        <div class="pointer-events-none absolute bottom-3 left-3 px-3.5 py-2 rounded-xl bg-[#131722]/75 text-slate-300 border border-slate-700/60 backdrop-blur-sm select-none">
+            <div class="font-black text-sm tracking-wide text-slate-200 leading-tight">TC-Lab</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">本互動模擬由AI輔助生成，引用或改作請註明出處</div>
+        </div>
 
         <!-- 右下角即時物理公式與數據卡片 (還原圖片風格) -->
         <div id="physicsPanel" class="pointer-events-none absolute bottom-3 right-3 w-64 sm:w-72 p-3.5 rounded-2xl bg-[#131722]/92 text-slate-100 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs">
@@ -119,8 +146,8 @@
         <div class="max-w-5xl mx-auto flex items-center justify-between sm:justify-center gap-2 overflow-x-auto no-scrollbar">
             
             <!-- 電池 -->
-            <button onclick="addComponent('battery')" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-amber-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button onclick="addComponent('battery')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-amber-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <rect x="2" y="7" width="18" height="10" rx="2"/>
                     <path d="M22 10v4M14 12h3M15.5 10.5v3"/>
                 </svg>
@@ -128,8 +155,8 @@
             </button>
 
             <!-- 燈泡 -->
-            <button onclick="addComponent('bulb')" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-yellow-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button onclick="addComponent('bulb')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-yellow-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="12" cy="10" r="6"/>
                     <path d="M9 19h6"/>
                 </svg>
@@ -137,8 +164,8 @@
             </button>
 
             <!-- 小馬達 -->
-            <button onclick="addComponent('motor')" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-sky-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button onclick="addComponent('motor')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-sky-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="12" cy="12" r="7"/>
                     <path d="M12 5v4M12 15v4M5 12h4M15 12h4"/>
                 </svg>
@@ -146,16 +173,16 @@
             </button>
 
             <!-- 小旗子 -->
-            <button onclick="addComponent('flag')" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-rose-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button onclick="addComponent('flag')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-rose-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M5 3v18M5 4h12l-2 4 2 4H5"/>
                 </svg>
                 <span class="text-slate-200">旗子</span>
             </button>
 
             <!-- 簡易開關 -->
-            <button onclick="addComponent('paperSwitch')" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-emerald-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <button onclick="addComponent('paperSwitch')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-emerald-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                     <circle cx="5" cy="16" r="2"/>
                     <circle cx="19" cy="16" r="2"/>
                     <path d="M6.5 14.5L17 8"/>
@@ -164,27 +191,28 @@
             </button>
 
             <!-- 導體與材料 -->
-            <button id="materialMenuBtn" class="tool-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-purple-400 text-xs sm:text-sm font-bold">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button id="materialMenuBtn" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-purple-400 text-xs sm:text-sm font-bold">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <rect x="4" y="8" width="16" height="8" rx="3"/>
                 </svg>
                 <span class="text-slate-200">材料</span>
             </button>
 
             <!-- 充電與修復 (還原圖片亮綠色圓角按鈕) -->
-            <button onclick="rechargeAndRepairAll()" class="tool-btn shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold shadow-md">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <button onclick="rechargeAndRepairAll()" class="tool-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold shadow-md">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                     <path d="M3 3v5h5"/>
                 </svg>
-                <span>充電</span>
+                <span>充電與修復</span>
             </button>
 
             <!-- 全部清空 (還原圖片亮紅色圓角垃圾桶按鈕) -->
-            <button id="clearBtn" class="tool-btn shrink-0 flex items-center justify-center px-3.5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold shadow-md" title="清空實驗台">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <button id="clearBtn" class="tool-btn shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold shadow-md" title="刪除全部器材與電線">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                     <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
                 </svg>
+                <span>刪除全部</span>
             </button>
         </div>
     </footer>
@@ -241,12 +269,140 @@
 
         // 系統狀態
         let isDarkMode = false;
+        let isSoundEnabled = true;
+        let fontScale = 1.0;
         let components = [];
         let wires = [];
         let directContacts = [];
         let particles = [];
         let flowOffset = 0;
         let nextId = 1;
+        let prevCircuitActive = false;
+
+        // ==========================================
+        // Web Audio API 擬真物理音效引擎 (免外部音檔)
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            motorOsc: null,
+            motorGain: null,
+            motorFilter: null,
+
+            init() {
+                if (!isSoundEnabled) return;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            // 播放單一音調輔助函式
+            playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.12, delay = 0) {
+                if (!isSoundEnabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                if (freqEnd !== freqStart) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+                }
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            },
+
+            // 電線連接 / 金屬碰觸導通清脆聲
+            playConnect() {
+                this.playTone(680, 1150, 0.075, 'triangle', 0.14);
+            },
+
+            // 形成通路提示音 (明亮雙音)
+            playCircuitClosed() {
+                this.playTone(523.25, 523.25, 0.09, 'sine', 0.11, 0);
+                this.playTone(783.99, 783.99, 0.14, 'sine', 0.11, 0.07);
+            },
+
+            // 變成斷路提示音 (柔和下降雙音)
+            playCircuitOpen() {
+                this.playTone(440, 392, 0.09, 'sine', 0.09, 0);
+                this.playTone(329.63, 293.66, 0.14, 'sine', 0.09, 0.07);
+            },
+
+            // 電池電量耗盡提示音
+            playBatteryEmpty() {
+                this.playTone(360, 140, 0.35, 'sawtooth', 0.1);
+            },
+
+            // 馬達線圈燒毀瞬間爆裂音
+            playMotorBurnout() {
+                this.playTone(280, 55, 0.28, 'sawtooth', 0.18);
+                this.playTone(920, 180, 0.16, 'square', 0.12, 0.03);
+            },
+
+            // 持續更新馬達運轉聲 (依據最高轉速、是否裝風扇以及是否損壞調整音色)
+            updateMotorSound(maxAbsRpm, hasFan, isBurnedSpinDown = false) {
+                if (!isSoundEnabled || maxAbsRpm < 12) {
+                    if (this.motorGain && this.ctx) {
+                        this.motorGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+                    }
+                    return;
+                }
+                if (!this.ctx) return;
+
+                if (!this.motorOsc) {
+                    this.motorOsc = this.ctx.createOscillator();
+                    this.motorFilter = this.ctx.createBiquadFilter();
+                    this.motorGain = this.ctx.createGain();
+
+                    this.motorOsc.type = 'sawtooth';
+                    this.motorFilter.type = 'lowpass';
+                    this.motorGain.gain.value = 0.0001;
+
+                    this.motorOsc.connect(this.motorFilter);
+                    this.motorFilter.connect(this.motorGain);
+                    this.motorGain.connect(this.ctx.destination);
+                    this.motorOsc.start();
+                }
+
+                const now = this.ctx.currentTime;
+                const speedRatio = Math.min(4.5, maxAbsRpm / 360);
+
+                if (isBurnedSpinDown) {
+                    // 燒毀後慣性減速：低沉卡頓摩擦聲 + 音高隨轉速下滑 + 斷續抖動感
+                    const jitter = (Math.random() - 0.5) * 24;
+                    const stutter = Math.sin(now * 38) > -0.2 ? 1 : 0.25;
+                    const brokenFreq = Math.max(28, 34 + speedRatio * 36 + jitter);
+                    const brokenFilter = Math.max(110, 140 + speedRatio * 180);
+                    const brokenVol = Math.min(0.11, 0.015 + speedRatio * 0.055) * stutter;
+
+                    this.motorOsc.frequency.setTargetAtTime(brokenFreq, now, 0.03);
+                    this.motorFilter.frequency.setTargetAtTime(brokenFilter, now, 0.03);
+                    this.motorGain.gain.setTargetAtTime(brokenVol, now, 0.025);
+                } else {
+                    // 還原上一版的基礎音高與濾波設定，同時保留隨轉速持續向上延伸的音高比例
+                    const baseFreq = (hasFan ? 55 : 75) + speedRatio * 75;
+                    const filterFreq = (hasFan ? 260 : 380) + speedRatio * 340;
+                    const targetVol = Math.min(0.11, 0.025 + speedRatio * 0.025);
+
+                    this.motorOsc.frequency.setTargetAtTime(baseFreq, now, 0.06);
+                    this.motorFilter.frequency.setTargetAtTime(filterFreq, now, 0.06);
+                    this.motorGain.gain.setTargetAtTime(targetVol, now, 0.06);
+                }
+            }
+        };
 
         // 互動指標狀態 (支援多指觸控)
         let activePointers = new Map();
@@ -256,6 +412,9 @@
 
         let draggingComp = null;
         let dragOffset = { x: 0, y: 0 };
+        let rotatingComp = null;
+        let rotateStartAngle = 0;
+        let rotateCompInitial = 0;
         let selectedCompId = null;
 
         let wiringFrom = null;
@@ -269,6 +428,8 @@
         const BULB_R = 3.0;             // 燈泡電阻 (Ohm)
         const BULB_MAX_V = 3.8;         // 燈泡耐受最高電壓 (超過 3 顆串聯即燒毀)
         const MOTOR_R = 2.5;            // 小馬達電阻 (Ohm)
+        const MOTOR_MAX_V = 6.5;        // 馬達耐受最高電壓 (可承受 4 顆串聯，5 顆以上過載)
+        const MOTOR_MAX_I = 2.65;       // 馬達耐受最高電流
         const CONDUCTOR_R = 0.05;       // 良導體電阻 (Ohm)
         const TOUCH_SNAP_DIST = 26;     // 接點直接碰觸導通判定距離 (px)
 
@@ -350,13 +511,17 @@
                     hasFan: true,
                     angle: 0,
                     rpm: 0,
-                    direction: 0
+                    direction: 0,
+                    temp: 25,
+                    burned: false
                 };
             } else if (type === 'flag') {
                 return {
                     ...base,
                     wavePhase: Math.random() * Math.PI * 2,
-                    windStrength: 0
+                    windStrength: 0,
+                    windDirX: 1,
+                    windDirY: 0
                 };
             } else if (type === 'paperSwitch') {
                 return {
@@ -391,8 +556,8 @@
                 ];
             } else if (comp.type === 'motor') {
                 localPts = [
-                    { x: -54, y: 26, label: 'A' },
-                    { x: 54, y: 26, label: 'B' }
+                    { x: -46, y: -14, label: 'A' },
+                    { x: -46, y: 14, label: 'B' }
                 ];
             } else if (comp.type === 'paperSwitch') {
                 localPts = [
@@ -454,12 +619,16 @@
                 } else if (c.type === 'bulb') {
                     c.burned = false;
                     c.cracks = [];
+                } else if (c.type === 'motor') {
+                    c.burned = false;
+                    c.temp = 25;
                 }
             });
         }
 
         // 偵測器材接點是否直接相互碰觸 (免電線導通)
         function updateDirectContacts() {
+            const prevCount = directContacts.length;
             directContacts = [];
             const allTerms = [];
             components.forEach(c => {
@@ -475,13 +644,32 @@
                     const dist = Math.hypot(t1.x - t2.x, t1.y - t2.y);
                     if (dist <= TOUCH_SNAP_DIST) {
                         directContacts.push({
-                            from: { compId: t1.compId, termIndex: t1.termIndex },
-                            to: { compId: t2.compId, termIndex: t2.termIndex },
+                            from: t1,
+                            to: t2,
                             x: (t1.x + t2.x) / 2,
                             y: (t1.y + t2.y) / 2
                         });
                     }
                 }
+            }
+
+            if (directContacts.length > prevCount) {
+                SoundFX.playConnect();
+            }
+        }
+
+        // 計算單顆電池隨剩餘電量變化的真實電動勢 (滿電 1.56V -> 中段平穩 1.48V~1.30V -> 低電量快速衰減至 0V)
+        function getBatteryEmf(charge) {
+            if (charge <= 0.1) return 0;
+            const soc = Math.max(0, Math.min(1, charge / 100));
+            if (soc > 0.15) {
+                // 85% 放電區間內從 1.56V 細微線性下降至 1.24V
+                const t = (soc - 0.15) / 0.85;
+                return 1.24 + 0.32 * t;
+            } else {
+                // 低於 15% 電量時電壓較快跌落
+                const t = soc / 0.15;
+                return 1.24 * Math.pow(t, 0.7);
             }
         }
 
@@ -537,14 +725,16 @@
                 if (!n0 || !n1) return;
 
                 if (c.type === 'battery') {
-                    const emf = c.charge > 0.1 ? BATTERY_EMF : 0;
+                    const emf = getBatteryEmf(c.charge);
                     branches.push({ comp: c, nNeg: n0, nPos: n1, emf, r: BATTERY_R_INT });
                 } else if (c.type === 'bulb') {
                     if (!c.burned) {
                         branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: BULB_R });
                     }
                 } else if (c.type === 'motor') {
-                    branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: MOTOR_R });
+                    if (!c.burned) {
+                        branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: MOTOR_R });
+                    }
                 } else if (c.type === 'paperSwitch') {
                     if (c.closed) {
                         branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: CONDUCTOR_R });
@@ -643,8 +833,9 @@
             });
 
             wires.forEach(w => {
-                w.current = estimateWireCurrent(w, branches, find, keyOf);
+                w.current = 0;
             });
+            computeWireCurrents(wires, directContacts, branches, keyOf);
 
             let statusLabel = '斷路';
             if (hasShortCircuit) {
@@ -662,6 +853,16 @@
             const showV = maxLoadV > 0.05 ? maxLoadV : (hasShortCircuit ? 1.5 : 0);
             const showI = totalLoadCurrent > 0.02 ? totalLoadCurrent : (hasShortCircuit ? 7.5 : 0);
             const showR = showI > 0.02 ? (showV / showI) : 0;
+
+            const isCircuitActive = !hasShortCircuit && totalLoadCurrent > 0.03;
+            if (isCircuitActive !== prevCircuitActive) {
+                if (isCircuitActive) {
+                    SoundFX.playCircuitClosed();
+                } else {
+                    SoundFX.playCircuitOpen();
+                }
+                prevCircuitActive = isCircuitActive;
+            }
 
             updatePhysicsUI(showV, showI, showR, statusLabel, hasShortCircuit);
         }
@@ -704,22 +905,94 @@
             return x;
         }
 
-        function estimateWireCurrent(wire, branches, find, keyOf) {
-            const node = find(keyOf(wire.from.compId, wire.from.termIndex));
-            let maxI = 0;
+        // 利用基爾霍夫電流定律 (KCL) 精確計算每條電線上的真實電流
+        // 只有實際連接在作用中元件之間形成迴路路徑的電線才會有電流，懸空或斷開支路的電線電流為 0
+        function computeWireCurrents(wireList, contactList, branches, keyOf) {
+            const adj = new Map();
+            const addAdj = (u, v, edgeObj, sign) => {
+                if (!adj.has(u)) adj.set(u, []);
+                adj.get(u).push({ to: v, edge: edgeObj, sign });
+            };
+
+            wireList.forEach(w => {
+                const u = keyOf(w.from.compId, w.from.termIndex);
+                const v = keyOf(w.to.compId, w.to.termIndex);
+                addAdj(u, v, w, 1);
+                addAdj(v, u, w, -1);
+            });
+
+            contactList.forEach(dc => {
+                const u = keyOf(dc.from.compId, dc.from.termIndex);
+                const v = keyOf(dc.to.compId, dc.to.termIndex);
+                addAdj(u, v, dc, 1);
+                addAdj(v, u, dc, -1);
+            });
+
+            // 計算每個端點從元件流入導線網路的淨電流
+            const netInjection = new Map();
             branches.forEach(b => {
-                if (b.nNeg === node || b.nPos === node) {
-                    const cur = Math.abs(b.comp.current);
-                    if (cur > Math.abs(maxI)) {
-                        if (b.comp.type === 'battery') {
-                            maxI = (b.nPos === node) ? cur : -cur;
-                        } else {
-                            maxI = (b.nNeg === node) ? cur : -cur;
+                const kNeg = keyOf(b.comp.id, 0);
+                const kPos = keyOf(b.comp.id, 1);
+                let iFromNegToPos = 0;
+                if (b.comp.type === 'battery') {
+                    // 電池內部電流由負極(0)流向正極(1)，因此正極輸出電流、負極吸回電流
+                    iFromNegToPos = b.comp.current;
+                } else {
+                    // 負載元件電流由高電位端流向低電位端，b.comp.current = (vPos - vNeg)/r 代表從 1 流向 0
+                    iFromNegToPos = -b.comp.current;
+                }
+                netInjection.set(kPos, (netInjection.get(kPos) || 0) + iFromNegToPos);
+                netInjection.set(kNeg, (netInjection.get(kNeg) || 0) - iFromNegToPos);
+            });
+
+            const visited = new Set();
+            for (const startNode of adj.keys()) {
+                if (visited.has(startNode)) continue;
+
+                // 找出同一個導線連通分量中的所有端點與導線邊
+                const compNodes = [];
+                const compEdges = new Set();
+                const queue = [startNode];
+                visited.add(startNode);
+
+                while (queue.length > 0) {
+                    const curr = queue.shift();
+                    compNodes.push(curr);
+                    const neighbors = adj.get(curr) || [];
+                    for (const nb of neighbors) {
+                        compEdges.add(nb.edge);
+                        if (!visited.has(nb.to)) {
+                            visited.add(nb.to);
+                            queue.push(nb.to);
                         }
                     }
                 }
-            });
-            return maxI;
+
+                // 若此連通分量沒有任何作用中電流注入，所有電線電流維持 0
+                const hasActiveInjection = compNodes.some(n => Math.abs(netInjection.get(n) || 0) > 1e-4);
+                if (!hasActiveInjection) continue;
+
+                // 透過 DFS 生成樹分配滿足每個端點 KCL (流入=流出) 的支路電流，懸空死路支路自動為 0
+                const treeVisited = new Set();
+                function dfsFlow(u) {
+                    treeVisited.add(u);
+                    let flowNeededFromParent = netInjection.get(u) || 0;
+                    const neighbors = adj.get(u) || [];
+                    for (const nb of neighbors) {
+                        if (!treeVisited.has(nb.to)) {
+                            const childFlow = dfsFlow(nb.to);
+                            // childFlow 為流入 nb.to 的需求，需由 u 沿 nb 邊送往 nb.to
+                            if ('current' in nb.edge) {
+                                nb.edge.current = nb.sign * childFlow;
+                            }
+                            flowNeededFromParent += childFlow;
+                        }
+                    }
+                    return flowNeededFromParent;
+                }
+
+                dfsFlow(compNodes[0]);
+            }
         }
 
         function updatePhysicsUI(v, i, r, statusText, isShort = false) {
@@ -777,8 +1050,12 @@
                 if (c.type === 'battery') {
                     const outI = Math.max(0, c.current);
                     if (outI > 0.05 && c.charge > 0) {
+                        const prevCharge = c.charge;
                         const drainRate = c.isShorted ? 12.0 : (outI * 1.15);
                         c.charge = Math.max(0, c.charge - drainRate * dt);
+                        if (prevCharge > 0 && c.charge === 0) {
+                            SoundFX.playBatteryEmpty();
+                        }
 
                         const targetTemp = c.isShorted ? 96 : Math.min(65, 25 + outI * 12);
                         c.temp += (targetTemp - c.temp) * dt * (c.isShorted ? 0.65 : 0.25);
@@ -797,79 +1074,138 @@
                         c.brightness = 0;
                         for (let k = 0; k < 5; k++) {
                             c.cracks.push({
-                                a1: Math.random() * Math.PI * 2,
-                                len: 12 + Math.random() * 14
+                                a1: (k * Math.PI * 2) / 5 + Math.random() * 0.4,
+                                len: 12 + Math.random() * 10
                             });
                         }
                         for (let k = 0; k < 24; k++) {
-                            spawnSpark(c.x, c.y - 12, k % 2 === 0 ? '#fef08a' : '#f97316', true);
+                            spawnSpark(c.x, c.y - 16, k % 2 === 0 ? '#fef08a' : '#f97316', true);
                         }
-                        for (let k = 0; k < 10; k++) {
-                            spawnSmoke(c.x, c.y - 16);
+                        for (let k = 0; k < 8; k++) {
+                            spawnSmoke(c.x, c.y - 20);
                         }
                     }
                 }
 
                 if (c.type === 'motor') {
-                    if (Math.abs(c.current) > 0.04) {
-                        c.direction = c.current > 0 ? 1 : -1;
-                        const targetRpm = c.current * 650;
-                        c.rpm += (targetRpm - c.rpm) * dt * 4.5;
+                    const absI = Math.abs(c.current);
+                    if (!c.burned && absI > 0.04) {
+                        const isOverload = c.voltage > MOTOR_MAX_V || absI > MOTOR_MAX_I;
+                        // 焦耳熱累積使馬達溫度上升 (過載時升溫較快，讓馬達先高速運轉一段時間再達 95°C 融毀)
+                        const targetTemp = isOverload ? 115 : (25 + (absI * absI) * 12);
+                        const heatSpeed = isOverload ? 0.36 : 0.10;
+                        c.temp += (targetTemp - c.temp) * dt * heatSpeed;
+
+                        // 過載運轉期間產生高溫警告火花與煙霧
+                        if (isOverload && c.temp > 55 && Math.random() < 0.25) {
+                            spawnSpark(c.x - 10 + (Math.random() - 0.5) * 30, c.y + (Math.random() - 0.5) * 20, '#fb923c');
+                        }
+
+                        // 溫度累積超過 95°C 導致內部線圈融毀斷路，轉速隨後慣性緩降到 0
+                        if (c.temp >= 95) {
+                            c.burned = true;
+                            c.temp = 98;
+                            SoundFX.playMotorBurnout();
+                            for (let k = 0; k < 20; k++) {
+                                spawnSpark(c.x - 10, c.y, k % 2 === 0 ? '#fef08a' : '#f97316', true);
+                            }
+                            for (let k = 0; k < 10; k++) {
+                                spawnSmoke(c.x - 10, c.y - 10);
+                            }
+                        } else {
+                            const targetRpm = (c.current / 0.5) * 360;
+                            c.rpm += (targetRpm - c.rpm) * dt * 6;
+                            c.direction = c.rpm > 15 ? 1 : (c.rpm < -15 ? -1 : 0);
+                            c.angle += (c.rpm / 60) * Math.PI * 2 * dt;
+
+                            if (c.hasFan && Math.abs(c.rpm) > 60 && Math.random() < Math.min(0.85, Math.abs(c.rpm) / 500)) {
+                                const blowDir = c.rpm >= 0 ? 1 : -1;
+                                const spawnOffset = rotatePoint(blowDir * 78, (Math.random() - 0.5) * 44, c.rotation);
+                                const windVec = rotatePoint(blowDir * (140 + Math.abs(c.rpm) * 0.25), 0, c.rotation);
+                                particles.push({
+                                    type: 'wind',
+                                    x: c.x + spawnOffset.x,
+                                    y: c.y + spawnOffset.y,
+                                    vx: windVec.x,
+                                    vy: windVec.y,
+                                    life: 0.45 + Math.random() * 0.25,
+                                    maxLife: 0.7,
+                                    len: 14 + Math.min(24, Math.abs(c.rpm) * 0.025)
+                                });
+                            }
+                        }
                     } else {
-                        c.direction = 0;
-                        c.rpm *= Math.pow(0.15, dt);
-                        if (Math.abs(c.rpm) < 5) c.rpm = 0;
-                    }
-
-                    const radPerSec = (c.rpm / 60) * Math.PI * 2;
-                    c.angle = (c.angle + radPerSec * dt) % (Math.PI * 2);
-
-                    if (c.hasFan && Math.abs(c.rpm) > 60) {
-                        const windDir = rotatePoint(1, 0, c.rotation);
-                        const spawnProb = Math.min(0.85, Math.abs(c.rpm) / 600);
-                        if (Math.random() < spawnProb) {
-                            const spread = (Math.random() - 0.5) * 56;
-                            const perp = rotatePoint(0, spread, c.rotation);
-                            const startPos = rotatePoint(42, 0, c.rotation);
-                            particles.push({
-                                type: 'wind',
-                                x: c.x + startPos.x + perp.x,
-                                y: c.y + startPos.y + perp.y,
-                                vx: windDir.x * (180 + Math.abs(c.rpm) * 0.45),
-                                vy: windDir.y * (180 + Math.abs(c.rpm) * 0.45),
-                                life: 0.75,
-                                maxLife: 0.75,
-                                len: 18 + Math.abs(c.rpm) * 0.02
-                            });
+                        c.temp += (25 - c.temp) * dt * 0.35;
+                        // 燒毀的馬達持續冒煙
+                        if (c.burned && Math.random() < 0.22) {
+                            spawnSmoke(c.x - 8, c.y - 12);
+                        }
+                        // 斷電或線圈融毀後，轉速受慣性影響緩慢遞減至 0
+                        c.rpm *= Math.pow(0.22, dt);
+                        if (Math.abs(c.rpm) < 5) {
+                            c.rpm = 0;
+                            c.direction = 0;
+                        } else {
+                            c.direction = c.rpm > 0 ? 1 : -1;
+                            c.angle += (c.rpm / 60) * Math.PI * 2 * dt;
                         }
                     }
                 }
             });
 
+            // 計算風扇對機場測風袋吹拂的節數 (knots) 與合成風向向量
             const motorsWithFans = components.filter(m => m.type === 'motor' && m.hasFan && Math.abs(m.rpm) > 40);
             components.forEach(flag => {
                 if (flag.type !== 'flag') return;
                 let totalWind = 0;
+                let sumVx = 0;
+                let sumVy = 0;
 
                 motorsWithFans.forEach(m => {
-                    const windDir = rotatePoint(1, 0, m.rotation);
+                    const blowDir = m.rpm >= 0 ? 1 : -1;
+                    const blowVec = rotatePoint(blowDir, 0, m.rotation);
                     const toFlagX = flag.x - m.x;
                     const toFlagY = flag.y - m.y;
-                    const dist = Math.hypot(toFlagX, toFlagY);
-                    if (dist < 480 && dist > 10) {
-                        const dot = (toFlagX * windDir.x + toFlagY * windDir.y) / dist;
-                        if (dot > 0.65) {
-                            const distFactor = 1 - (dist / 480);
-                            const speedFactor = Math.min(1.6, Math.abs(m.rpm) / 420);
-                            totalWind += dot * distFactor * speedFactor;
-                        }
+                    const dist = Math.hypot(toFlagX, toFlagY) || 1;
+                    const dot = (toFlagX / dist) * blowVec.x + (toFlagY / dist) * blowVec.y;
+
+                    if (dot > 0.55 && dist < 460) {
+                        const distFactor = Math.max(0, 1 - dist / 460);
+                        const speedKnots = (Math.abs(m.rpm) / 360) * 8.5 * distFactor * dot;
+                        totalWind += speedKnots;
+                        sumVx += blowVec.x * speedKnots;
+                        sumVy += blowVec.y * speedKnots;
                     }
                 });
 
-                flag.windStrength += (Math.min(1.5, totalWind) - flag.windStrength) * dt * 5;
-                flag.wavePhase += dt * (3 + flag.windStrength * 14);
+                flag.knots = (flag.knots || 0) + (totalWind - (flag.knots || 0)) * dt * 4.5;
+                flag.windStrength = Math.min(1.5, flag.knots / 15);
+                flag.wavePhase += dt * (2.5 + flag.knots * 0.75);
+
+                if (totalWind > 0.2) {
+                    const mag = Math.hypot(sumVx, sumVy) || 1;
+                    const targetDx = sumVx / mag;
+                    const targetDy = sumVy / mag;
+                    flag.windDirX = (flag.windDirX ?? 1) + (targetDx - (flag.windDirX ?? 1)) * dt * 7;
+                    flag.windDirY = (flag.windDirY ?? 0) + (targetDy - (flag.windDirY ?? 0)) * dt * 7;
+                } else {
+                    flag.windDirX = (flag.windDirX ?? 1) + (1 - (flag.windDirX ?? 1)) * dt * 2;
+                    flag.windDirY = (flag.windDirY ?? 0) + (0 - (flag.windDirY ?? 0)) * dt * 2;
+                }
             });
 
+            // 更新馬達運轉音效
+            let maxMotorRpm = 0;
+            let fastestMotorHasFan = false;
+            let fastestMotorBurned = false;
+            components.forEach(c => {
+                if (Math.abs(c.rpm) > maxMotorRpm) {
+                    maxMotorRpm = Math.abs(c.rpm);
+                    fastestMotorHasFan = c.hasFan;
+                    fastestMotorBurned = !!c.burned;
+                }
+            });
+            SoundFX.updateMotorSound(maxMotorRpm, fastestMotorHasFan, fastestMotorBurned);
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.life -= dt;
@@ -882,24 +1218,23 @@
                 if (p.type === 'spark') {
                     p.vy += 260 * dt;
                 } else if (p.type === 'smoke') {
-                    p.vy -= 22 * dt;
                     p.size += 12 * dt;
                 }
             }
         }
 
-        function spawnSpark(x, y, color = '#fbbf24', burst = false) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = burst ? (60 + Math.random() * 140) : (25 + Math.random() * 65);
+        function spawnSpark(x, y, color, burst = false) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = burst ? (60 + Math.random() * 140) : (25 + Math.random() * 65);
             particles.push({
                 type: 'spark',
                 x,
                 y,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed - (burst ? 40 : 10),
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - (burst ? 40 : 15),
                 color,
-                life: 0.35 + Math.random() * 0.3,
-                maxLife: 0.65
+                life: 0.35 + Math.random() * 0.35,
+                maxLife: 0.7
             });
         }
 
@@ -909,16 +1244,14 @@
                 x: x + (Math.random() - 0.5) * 14,
                 y,
                 vx: (Math.random() - 0.5) * 18,
-                vy: -25 - Math.random() * 20,
-                size: 8 + Math.random() * 6,
-                life: 0.9 + Math.random() * 0.5,
-                maxLife: 1.4
+                vy: -25 - Math.random() * 25,
+                size: 6 + Math.random() * 5,
+                life: 0.9 + Math.random() * 0.6,
+                maxLife: 1.5
             });
         }
 
-        // ==========================================
-        // 繪圖渲染管線 (還原溫潤木質實驗桌與擬真立體器材風格)
-        // ==========================================
+        // 主渲染迴圈
         function renderLoop(now) {
             const dt = Math.min(0.05, (now - lastTime) / 1000);
             lastTime = now;
@@ -929,17 +1262,56 @@
             const w = rect.width;
             const h = rect.height;
 
-            // 1. 繪製溫潤木紋實驗桌背景
-            drawLabTableBackground(w, h);
+            // 1. 繪製深綠色切割墊方格背景
+            const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+            if (isDarkMode) {
+                bgGrad.addColorStop(0, '#071d16');
+                bgGrad.addColorStop(1, '#030e0b');
+            } else {
+                bgGrad.addColorStop(0, '#13523e');
+                bgGrad.addColorStop(1, '#0a2e23');
+            }
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
 
             ctx.save();
             ctx.translate(view.x, view.y);
             ctx.scale(view.scale, view.scale);
 
-            // 實驗桌細緻點陣刻度
-            drawWorkspaceGrid(w, h);
+            // 繪製雙層切割墊方格線
+            const gridSmall = 28;
+            const gridLarge = 140;
+            const leftWorld = -view.x / view.scale - gridLarge;
+            const topWorld = -view.y / view.scale - gridLarge;
+            const rightWorld = (w - view.x) / view.scale + gridLarge;
+            const bottomWorld = (h - view.y) / view.scale + gridLarge;
 
-            // 2. 繪製各類器材本體
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = isDarkMode ? 'rgba(52, 211, 153, 0.04)' : 'rgba(167, 243, 208, 0.07)';
+            ctx.beginPath();
+            for (let gx = Math.floor(leftWorld / gridSmall) * gridSmall; gx <= rightWorld; gx += gridSmall) {
+                ctx.moveTo(gx, topWorld);
+                ctx.lineTo(gx, bottomWorld);
+            }
+            for (let gy = Math.floor(topWorld / gridSmall) * gridSmall; gy <= bottomWorld; gy += gridSmall) {
+                ctx.moveTo(leftWorld, gy);
+                ctx.lineTo(rightWorld, gy);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = isDarkMode ? 'rgba(52, 211, 153, 0.08)' : 'rgba(167, 243, 208, 0.16)';
+            ctx.beginPath();
+            for (let gx = Math.floor(leftWorld / gridLarge) * gridLarge; gx <= rightWorld; gx += gridLarge) {
+                ctx.moveTo(gx, topWorld);
+                ctx.lineTo(gx, bottomWorld);
+            }
+            for (let gy = Math.floor(topWorld / gridLarge) * gridLarge; gy <= bottomWorld; gy += gridLarge) {
+                ctx.moveTo(leftWorld, gy);
+                ctx.lineTo(rightWorld, gy);
+            }
+            ctx.stroke();
+
+            // 2. 繪製所有實驗器材本體
             components.forEach(c => {
                 if (c.type === 'battery') drawBattery(c);
                 else if (c.type === 'bulb') drawBulb(c);
@@ -949,116 +1321,56 @@
                 else if (c.type === 'material') drawMaterial(c);
             });
 
-            // 3. 繪製直接碰觸導通光暈 (免電線連接提示)
-            directContacts.forEach(dc => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(dc.x, dc.y, 15, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.32)';
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#fbbf24';
-                ctx.stroke();
-                ctx.restore();
-            });
-
-            // 4. 繪製電線與最上層拆除按鈕
-            wires.forEach((wire, idx) => drawWire(wire, idx));
-
-            // 繪製正在拖曳拉接的預覽電線
-            if (wiringFrom) {
-                const startT = getTerminalPos(wiringFrom.compId, wiringFrom.termIndex);
-                if (startT) {
-                    drawCurvedWire(startT.x, startT.y, pointerWorld.x, pointerWorld.y, '#f59e0b', true, 0);
-                }
-            }
-
-            // 5. 繪製各器材接線金屬圓點 (還原圖片中帶紅/橘外環的清晰接點)
+            // 3. 繪製器材金屬接點與直接碰觸光圈
             components.forEach(c => {
-                const terms = getTerminals(c);
-                terms.forEach((t, idx) => {
+                getTerminals(c).forEach(t => {
                     ctx.save();
                     ctx.beginPath();
-                    ctx.arc(t.x, t.y + 1.5, 8.5, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-                    ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.arc(t.x, t.y, 8.5, 0, Math.PI * 2);
-                    ctx.fillStyle = idx === 1 ? '#ef4444' : '#f97316';
+                    ctx.arc(t.x, t.y, 7.5, 0, Math.PI * 2);
+                    ctx.fillStyle = t.label === '+' ? '#ef4444' : (t.label === '-' ? '#3b82f6' : '#f59e0b');
                     ctx.fill();
                     ctx.lineWidth = 2.2;
                     ctx.strokeStyle = '#ffffff';
                     ctx.stroke();
-
-                    ctx.beginPath();
-                    ctx.arc(t.x, t.y, 3.2, 0, Math.PI * 2);
-                    ctx.fillStyle = '#fef08a';
-                    ctx.fill();
                     ctx.restore();
                 });
             });
 
-            // 6. 繪製被選取器材的「放大選取外框」與「外推旋轉/刪除按鈕」(完全不與接點重疊)
+            directContacts.forEach(dc => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(dc.x, dc.y, 15, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fde047';
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 4. 繪製粒子特效 (風流、火花、煙霧)
+            drawParticles();
+
+            // 5. 最上層圖層：繪製所有電線與中點刪除鈕
+            wires.forEach((wItem, idx) => drawWire(wItem, idx));
+
+            // 正在拉線中的預覽電線
+            if (wiringFrom) {
+                const startPos = getTerminalPos(wiringFrom.compId, wiringFrom.termIndex);
+                if (startPos) {
+                    drawCurvedWire(startPos.x, startPos.y, pointerWorld.x, pointerWorld.y, '#38bdf8', true, 0);
+                }
+            }
+
+            // 6. 繪製選取器材的外框旋轉/刪除按鈕
             if (selectedCompId) {
                 const sel = components.find(c => c.id === selectedCompId);
                 if (sel) drawComponentControls(sel);
             }
 
-            // 7. 繪製粒子特效 (氣流、火花、煙霧)
-            drawParticles();
-
             ctx.restore();
+
             requestAnimationFrame(renderLoop);
-        }
-
-        // 繪製深綠色工程切割墊網格背景 (還原圖片風格)
-        function drawLabTableBackground(w, h) {
-            const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 50, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-            if (isDarkMode) {
-                bgGrad.addColorStop(0, '#0a1412');
-                bgGrad.addColorStop(1, '#040807');
-            } else {
-                bgGrad.addColorStop(0, '#165b45');
-                bgGrad.addColorStop(1, '#0c382a');
-            }
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, w, h);
-        }
-
-        // 繪製切割墊細方格與主方格線條
-        function drawWorkspaceGrid(screenW, screenH) {
-            const minorStep = 28;
-            const startX = Math.floor((-view.x / view.scale) / minorStep) * minorStep - minorStep;
-            const endX = startX + (screenW / view.scale) + minorStep * 3;
-            const startY = Math.floor((-view.y / view.scale) / minorStep) * minorStep - minorStep;
-            const endY = startY + (screenH / view.scale) + minorStep * 3;
-
-            ctx.save();
-            for (let x = startX; x < endX; x += minorStep) {
-                const isMajor = Math.abs(Math.round(x / minorStep)) % 4 === 0;
-                ctx.beginPath();
-                ctx.moveTo(x, startY);
-                ctx.lineTo(x, endY);
-                ctx.strokeStyle = isDarkMode
-                    ? (isMajor ? 'rgba(52, 211, 153, 0.12)' : 'rgba(52, 211, 153, 0.04)')
-                    : (isMajor ? 'rgba(167, 243, 208, 0.22)' : 'rgba(167, 243, 208, 0.08)');
-                ctx.lineWidth = isMajor ? 1.2 : 0.8;
-                ctx.stroke();
-            }
-
-            for (let y = startY; y < endY; y += minorStep) {
-                const isMajor = Math.abs(Math.round(y / minorStep)) % 4 === 0;
-                ctx.beginPath();
-                ctx.moveTo(startX, y);
-                ctx.lineTo(endX, y);
-                ctx.strokeStyle = isDarkMode
-                    ? (isMajor ? 'rgba(52, 211, 153, 0.12)' : 'rgba(52, 211, 153, 0.04)')
-                    : (isMajor ? 'rgba(167, 243, 208, 0.22)' : 'rgba(167, 243, 208, 0.08)');
-                ctx.lineWidth = isMajor ? 1.2 : 0.8;
-                ctx.stroke();
-            }
-            ctx.restore();
         }
 
         // 取得器材放大後的選取框幾何尺寸 (確保比所有接線圓點都大)
@@ -1070,12 +1382,29 @@
             } else if (c.type === 'motor') {
                 return { x: -82, y: -64, w: 164, h: 128 };
             } else if (c.type === 'flag') {
-                return { x: -46, y: -72, w: 118, h: 140 };
+                return { x: -46, y: -74, w: 132, h: 144 };
             } else if (c.type === 'paperSwitch') {
                 return { x: -84, y: -54, w: 168, h: 108 };
             } else {
                 return { x: -80, y: -48, w: 160, h: 96 };
             }
+        }
+
+        // 輔助函式：判斷旋轉角度是否導致文字倒立，若是則自動上下左右翻轉保持正向可讀
+        function drawuprightText(text, x, y, rotation, font, fillStyle) {
+            ctx.save();
+            ctx.translate(x, y);
+            // 正規化角度至 [-PI, PI]
+            let norm = ((rotation + Math.PI) % (Math.PI * 2) + (Math.PI * 2)) % (Math.PI * 2) - Math.PI;
+            if (Math.abs(norm) > Math.PI / 2) {
+                ctx.rotate(Math.PI);
+            }
+            ctx.font = font;
+            ctx.fillStyle = fillStyle;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
         }
 
         // 繪製器材選取虛線外框 (隨器材同步旋轉，包裹所有接點)
@@ -1149,12 +1478,8 @@
             ctx.roundRect(56, -10, 7, 20, [0, 4, 4, 0]);
             ctx.fill();
 
-            // 正極 + 號
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '900 18px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('+', 39, 0);
+            // 正極 + 號 (自適應防倒置)
+            drawuprightText('+', 39, 0, c.rotation, '900 18px sans-serif', '#0f172a');
 
             // 左側大塊亮綠電量方塊 (還原圖片樣式)
             ctx.fillStyle = '#0f172a';
@@ -1169,21 +1494,17 @@
             ctx.roundRect(-46, -16, (58 * pct) / 100, 32, 5);
             ctx.fill();
 
-            // 電量百分比文字顯示在綠色方塊正中央
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 14px "JetBrains Mono", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(`${Math.round(pct)}%`, -17, 1);
+            // 電量百分比文字顯示在綠色方塊正中央 (自適應防倒置)
+            drawuprightText(`${Math.round(pct)}%`, -17, 1, c.rotation, 'bold 14px "JetBrains Mono", sans-serif', '#ffffff');
 
             ctx.restore();
 
             // 電池下方端電壓與電流即時數值 (還原圖片樣式)
             ctx.save();
-            ctx.font = 'bold 12px "JetBrains Mono", sans-serif';
+            ctx.font = `bold ${Math.round(12 * fontScale)}px "JetBrains Mono", sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillStyle = c.temp > 40 ? '#fca5a5' : '#e2e8f0';
-            const displayV = c.charge > 0.1 ? (c.voltage > 0.02 ? c.voltage : 1.50) : 0;
+            const displayV = c.charge > 0.1 ? (c.voltage > 0.02 ? c.voltage : getBatteryEmf(c.charge)) : 0;
             const displayI = Math.abs(c.current);
             const tempTag = c.temp > 35 ? ` | ${Math.round(c.temp)}°C` : '';
             ctx.fillText(`${displayV.toFixed(2)}V  |  ${displayI.toFixed(2)}A${tempTag}`, c.x, c.y + 66);
@@ -1320,23 +1641,23 @@
             ctx.save();
             ctx.textAlign = 'center';
             if (c.burned) {
-                ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+                ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
                 ctx.fillStyle = '#f87171';
                 ctx.fillText('燈泡已燒毀', c.x, c.y + 76);
             } else {
                 const pct = Math.round(c.brightness * 100);
-                ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+                ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
                 ctx.fillStyle = pct > 0 ? '#fbbf24' : '#cbd5e1';
                 ctx.fillText(`發亮：${pct}%`, c.x, c.y + 75);
 
-                ctx.font = 'bold 11px "JetBrains Mono", sans-serif';
+                ctx.font = `bold ${Math.round(11 * fontScale)}px "JetBrains Mono", sans-serif`;
                 ctx.fillStyle = '#e2e8f0';
                 ctx.fillText(`${c.voltage.toFixed(2)}V | ${Math.abs(c.current).toFixed(2)}A | ${c.power.toFixed(2)}W`, c.x, c.y + 91);
             }
             ctx.restore();
         }
 
-        // 繪製小馬達與可拆裝風扇葉片
+        // 繪製小馬達與可拆裝三葉風扇
         function drawMotor(c) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1349,99 +1670,126 @@
             // 投影陰影
             ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
             ctx.beginPath();
-            ctx.roundRect(-42, -20, 88, 52, 10);
+            ctx.roundRect(-48, -22, 96, 52, 12);
             ctx.fill();
 
-            // 馬達深藍灰金屬外殼
-            ctx.fillStyle = '#1e2638';
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(-42, -24, 76, 48, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            // 馬達中段散熱條紋
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-16, -22, 24, 44);
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.5;
-            for (let y = -14; y <= 14; y += 7) {
+            // 高溫熱浪波紋
+            if (c.temp > 45 && !c.burned) {
+                const heatRatio = Math.min(1, (c.temp - 45) / 50);
                 ctx.beginPath();
-                ctx.moveTo(-14, y);
-                ctx.lineTo(6, y);
+                ctx.roundRect(-56 - heatRatio * 5, -34 - heatRatio * 5, 112 + heatRatio * 10, 68 + heatRatio * 10, 16);
+                ctx.strokeStyle = `rgba(239, 68, 68, ${0.4 + heatRatio * 0.5})`;
+                ctx.lineWidth = 3;
                 ctx.stroke();
             }
 
-            // 轉軸金屬頭 (右側)
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(34, -5, 14, 10);
+            // 馬達深藍灰金屬外殼 (線圈融毀時變焦黑)
+            ctx.fillStyle = c.burned ? '#1c1917' : '#1e2638';
+            ctx.strokeStyle = c.burned ? '#ef4444' : '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-48, -26, 96, 52, 12);
+            ctx.fill();
+            ctx.stroke();
 
-            // 若裝有風扇葉片則繪製旋轉扇葉
+            // 銀色金屬端蓋與散熱條紋
+            ctx.fillStyle = c.burned ? '#44403c' : '#64748b';
+            ctx.beginPath();
+            ctx.roundRect(-48, -24, 18, 48, [10, 0, 0, 10]);
+            ctx.fill();
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            for (let y = -12; y <= 12; y += 8) {
+                ctx.beginPath();
+                ctx.moveTo(-20, y);
+                ctx.lineTo(20, y);
+                ctx.stroke();
+            }
+
+            // 右側轉軸座
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(48, -7, 10, 14);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(58, -3.5, 12, 7);
+
+            // 若裝有風扇葉片，繪製旋轉中的三葉風扇
             if (c.hasFan) {
                 ctx.save();
-                ctx.translate(46, 0);
+                ctx.translate(68, 0);
 
-                // 扇葉旋轉動態殘影圓盤
-                if (Math.abs(c.rpm) > 120) {
-                    ctx.beginPath();
-                    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(125, 211, 252, 0.16)';
-                    ctx.fill();
-                }
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 10, 34, 0, 0, Math.PI * 2);
+                ctx.stroke();
 
-                // 三片立體扇葉
-                for (let k = 0; k < 3; k++) {
-                    const bladeAng = c.angle + (k * Math.PI * 2) / 3;
-                    const scaleY = Math.cos(bladeAng);
+                for (let i = 0; i < 3; i++) {
+                    const bladeAngle = c.angle + (i * Math.PI * 2) / 3;
+                    const sinA = Math.sin(bladeAngle);
+                    const cosA = Math.cos(bladeAngle);
+                    const tipY = sinA * 32;
+                    const tipX = cosA * 5;
+
                     ctx.save();
-                    ctx.scale(1, scaleY);
-                    ctx.fillStyle = k === 0 ? '#38bdf8' : '#0284c7';
-                    ctx.strokeStyle = '#e0f2fe';
-                    ctx.lineWidth = 1.2;
                     ctx.beginPath();
-                    ctx.ellipse(0, 18, 6, 18, 0.25, 0, Math.PI * 2);
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(tipX + 6, tipY * 0.5, tipX, tipY);
+                    ctx.quadraticCurveTo(tipX - 6, tipY * 0.5, 0, 0);
+                    ctx.fillStyle = c.burned ? '#64748b' : (cosA >= 0 ? '#38bdf8' : '#0284c7');
                     ctx.fill();
+                    ctx.strokeStyle = '#e0f2fe';
+                    ctx.lineWidth = 1;
                     ctx.stroke();
                     ctx.restore();
                 }
 
-                // 扇葉中心整流罩
-                ctx.fillStyle = '#f59e0b';
+                ctx.fillStyle = '#f8fafc';
                 ctx.beginPath();
-                ctx.arc(0, 0, 7, 0, Math.PI * 2);
+                ctx.arc(0, 0, 5, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             } else {
-                // 無風扇時顯示旋轉刻度標記
                 ctx.save();
-                ctx.translate(46, 0);
+                ctx.translate(68, 0);
+                const dotY = Math.sin(c.angle) * 4;
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
-                ctx.arc(0, Math.sin(c.angle) * 4, 3, 0, Math.PI * 2);
+                ctx.arc(0, dotY, 3, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
 
+            // 馬達本體標籤 (自適應防倒置)
+            drawuprightText('M', 0, 0, c.rotation, '900 18px "JetBrains Mono", sans-serif', c.burned ? '#ef4444' : '#38bdf8');
+
             ctx.restore();
 
-            // 下方馬達轉速與轉向文字
+            // 馬達下方轉速與旋轉方向數據
             ctx.save();
-            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             ctx.textAlign = 'center';
-            const absRpm = Math.round(Math.abs(c.rpm));
-            if (absRpm > 10) {
-                const dirStr = c.direction > 0 ? '順時針' : '逆時針';
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillText(`${dirStr} · ${absRpm} RPM`, c.x, c.y + 75);
+            if (c.burned) {
+                ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
+                ctx.fillStyle = '#f87171';
+                ctx.fillText('線圈過熱融毀', c.x, c.y + 66);
             } else {
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillText(c.hasFan ? '小馬達 (已裝風扇)' : '小馬達 (未裝風扇)', c.x, c.y + 75);
+                const absRpm = Math.round(Math.abs(c.rpm));
+                const tempStr = c.temp > 38 ? ` | ${Math.round(c.temp)}°C` : '';
+                if (absRpm > 10) {
+                    const dirText = c.rpm >= 0 ? '順時針 ↻' : '逆時針 ↺';
+                    ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
+                    ctx.fillStyle = c.temp > 65 ? '#fca5a5' : '#38bdf8';
+                    ctx.fillText(`${dirText} | ${absRpm} RPM${tempStr}`, c.x, c.y + 66);
+                } else {
+                    ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText(`${c.hasFan ? '風扇馬達 (停止)' : '小馬達 (停止)'}${tempStr}`, c.x, c.y + 66);
+                }
             }
             ctx.restore();
         }
 
-        // 繪製風力互動小旗子
+        // 繪製機場紅白條紋測風袋 (Windsock)，依節數展現顯著飛揚角度差異
         function drawFlag(c) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1454,50 +1802,94 @@
             // 旗桿底座
             ctx.fillStyle = '#64748b';
             ctx.beginPath();
-            ctx.ellipse(0, 44, 18, 6, 0, 0, Math.PI * 2);
+            ctx.ellipse(-18, 46, 18, 6, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 旗桿
+            // 旗桿 (微向左移，留出右側空間給長型測風袋)
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 4;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(0, 44);
-            ctx.lineTo(0, -46);
+            ctx.moveTo(-18, 46);
+            ctx.lineTo(-18, -48);
             ctx.stroke();
 
             // 桿頂金球
             ctx.fillStyle = '#fbbf24';
             ctx.beginPath();
-            ctx.arc(0, -48, 4.5, 0, Math.PI * 2);
+            ctx.arc(-18, -50, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 動態布料三角旗面
-            const w = c.windStrength;
-            const lift = -42 + (1 - Math.min(1, w)) * 28;
-            const wave1 = Math.sin(c.wavePhase) * (2 + w * 9);
-            const wave2 = Math.cos(c.wavePhase * 1.3) * (3 + w * 12);
-            const reach = 18 + Math.min(1.2, w) * 34;
+            // 依據節數計算測風袋下垂/飛起角度，並根據風向旋轉布旗朝向
+            const knots = c.knots || 0;
+            const liftRatio = Math.min(1, knots / 15);
+            const droopAngle = (1 - Math.pow(liftRatio, 0.85)) * 1.42;
 
-            ctx.fillStyle = '#f43f5e';
-            ctx.strokeStyle = '#fecdd3';
-            ctx.lineWidth = 1.2;
+            // 計算相對於旗桿局部座標系的風向向量
+            const localWind = rotatePoint(c.windDirX ?? 1, c.windDirY ?? 0, -c.rotation);
+            const isFacingLeft = localWind.x < 0;
+            const windPitch = Math.atan2(localWind.y, Math.abs(localWind.x)) * liftRatio;
+
+            ctx.save();
+            ctx.translate(-8, -44);
+            if (isFacingLeft) {
+                ctx.scale(-1, 1);
+            }
+            ctx.rotate(droopAngle + windPitch);
+
+            // 繪製 5 節紅白相間機場測風袋 (總長 84px，入口寬 20px，出口寬 9px)
+            const segments = 5;
+            const totalLen = 84;
+            const segLen = totalLen / segments;
+
+            for (let s = 0; s < segments; s++) {
+                const t0 = s / segments;
+                const t1 = (s + 1) / segments;
+                const x0 = t0 * totalLen;
+                const x1 = t1 * totalLen;
+
+                // 隨風力產生的波浪抖動 (有風時尾端波動更明顯)
+                const amp = (0.8 + liftRatio * 4.5) * t1;
+                const wave0 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t0 * 3.5) * amp * (t0 / t1) : 0;
+                const wave1 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t1 * 3.5) * amp : 0;
+
+                // 充氣鼓脹高度 (無風時略扁，強風時飽滿)
+                const inflate = 0.72 + liftRatio * 0.28;
+                const halfH0 = (10 * (1 - t0 * 0.55)) * inflate;
+                const halfH1 = (10 * (1 - t1 * 0.55)) * inflate;
+
+                ctx.fillStyle = s % 2 === 0 ? '#ef4444' : '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(x0, -halfH0 + wave0);
+                ctx.lineTo(x1, -halfH1 + wave1);
+                ctx.lineTo(x1, halfH1 + wave1);
+                ctx.lineTo(x0, halfH0 + wave0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // 測風袋入口金屬支撐環
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(2, -44);
-            ctx.quadraticCurveTo(reach * 0.5, lift - 10 + wave1, reach, lift + wave2);
-            ctx.quadraticCurveTo(reach * 0.5, lift + 12 + wave1, 2, -18);
-            ctx.closePath();
-            ctx.fill();
+            ctx.ellipse(0, 0, 3, 10, 0, 0, Math.PI * 2);
             ctx.stroke();
 
             ctx.restore();
+            ctx.restore();
 
+            // 下方顯示風速節數與狀態
             ctx.save();
-            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#fda4af';
-            const windLabel = c.windStrength > 0.75 ? '強風飄揚' : (c.windStrength > 0.2 ? '微風吹動' : '小旗子');
-            ctx.fillText(windLabel, c.x + 12, c.y + 82);
+            const kVal = Math.round(c.knots || 0);
+            ctx.fillStyle = kVal >= 14 ? '#fbbf24' : (kVal >= 4 ? '#38bdf8' : '#fda4af');
+            const windLabel = kVal >= 14 ? `強風平舉 · ${kVal} 節` : (kVal >= 4 ? `微風半飄 · ${kVal} 節` : `測風袋 · ${kVal} 節`);
+            ctx.fillText(windLabel, c.x + 8, c.y + 82);
             ctx.restore();
         }
 
@@ -1545,7 +1937,7 @@
             ctx.restore();
 
             ctx.save();
-            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillStyle = c.closed ? '#34d399' : '#e2e8f0';
             ctx.fillText(c.closed ? '簡易開關 (壓下通路)' : '簡易開關 (彈起斷路)', c.x, c.y + 68);
@@ -1637,7 +2029,7 @@
             ctx.restore();
 
             ctx.save();
-            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#f1f5f9';
             ctx.fillText(c.name, c.x, c.y + 62);
@@ -1676,16 +2068,17 @@
         // 取得選取器材的功能按鈕位置 (依據放大外框的四個外角定位，絕不與接點重疊)
         function getComponentControlButtons(c) {
             // 計算旋轉後外框包圍盒半寬與半高，將按鈕推至外框頂角外側
-            const isVertical = Math.abs(Math.sin(c.rotation)) > 0.5;
             const b = getSelectionBounds(c);
-            const halfW = isVertical ? b.h / 2 : b.w / 2;
-            const halfH = isVertical ? b.w / 2 : b.h / 2;
+            const absCos = Math.abs(Math.cos(c.rotation));
+            const absSin = Math.abs(Math.sin(c.rotation));
+            const halfW = (b.w / 2) * absCos + (b.h / 2) * absSin;
+            const halfH = (b.w / 2) * absSin + (b.h / 2) * absCos;
 
             const cornerX = halfW + 6;
             const cornerY = halfH + 6;
 
             const btns = [
-                // 左上角旋轉按鈕 (位於外框左上角外側)
+                // 左上角旋轉按鈕 (按住拖曳可 360° 自由旋轉)
                 { action: 'rotate', x: c.x - cornerX, y: c.y - cornerY, r: 16, bg: '#2563eb', label: '↻' },
                 // 右上角刪除按鈕 (位於外框右上角外側)
                 { action: 'delete', x: c.x + cornerX, y: c.y - cornerY, r: 16, bg: '#dc2626', label: '✕' }
@@ -1712,6 +2105,15 @@
             } else if (c.type === 'bulb' && c.burned) {
                 btns.push({
                     action: 'repairBulb',
+                    x: c.x,
+                    y: c.y - cornerY - 4,
+                    r: 17,
+                    bg: '#059669',
+                    label: '換新'
+                });
+            } else if (c.type === 'motor' && c.burned) {
+                btns.push({
+                    action: 'repairMotor',
                     x: c.x,
                     y: c.y - cornerY - 4,
                     r: 17,
@@ -1834,6 +2236,7 @@
         // Pointer Events 觸控、滑鼠拖曳與雙指縮放
         // ==========================================
         canvas.addEventListener('pointerdown', e => {
+            SoundFX.init();
             canvas.setPointerCapture(e.pointerId);
             const rect = canvas.getBoundingClientRect();
             const sx = e.clientX - rect.left;
@@ -1873,7 +2276,14 @@
                     const btns = getComponentControlButtons(sel);
                     for (const btn of btns) {
                         if (Math.hypot(wPos.x - btn.x, wPos.y - btn.y) <= btn.r + 6) {
-                            handleControlAction(sel, btn.action);
+                            if (btn.action === 'rotate') {
+                                rotatingComp = sel;
+                                rotateStartAngle = Math.atan2(wPos.y - sel.y, wPos.x - sel.x);
+                                rotateCompInitial = sel.rotation;
+                                rotatingComp._moved = false;
+                            } else {
+                                handleControlAction(sel, btn.action);
+                            }
                             return;
                         }
                     }
@@ -1938,7 +2348,15 @@
             const wPos = screenToWorld(sx, sy);
             pointerWorld = wPos;
 
-            if (draggingComp) {
+            if (rotatingComp) {
+                const curAngle = Math.atan2(wPos.y - rotatingComp.y, wPos.x - rotatingComp.x);
+                const delta = curAngle - rotateStartAngle;
+                if (Math.abs(delta) > 0.03) {
+                    rotatingComp._moved = true;
+                }
+                rotatingComp.rotation = rotateCompInitial + delta;
+                updateDirectContacts();
+            } else if (draggingComp) {
                 draggingComp.x = wPos.x - dragOffset.x;
                 draggingComp.y = wPos.y - dragOffset.y;
                 updateDirectContacts();
@@ -1950,6 +2368,16 @@
 
         canvas.addEventListener('pointerup', e => {
             activePointers.delete(e.pointerId);
+
+            // 若只是輕點旋轉按鈕而未拖曳，則順時針旋轉 45 度方便微調
+            if (rotatingComp) {
+                if (!rotatingComp._moved) {
+                    rotatingComp.rotation = (rotatingComp.rotation + Math.PI / 4) % (Math.PI * 2);
+                    updateDirectContacts();
+                }
+                delete rotatingComp._moved;
+                rotatingComp = null;
+            }
 
             if (draggingComp && draggingComp.type === 'paperSwitch' && draggingComp._downPos) {
                 const moved = Math.hypot(draggingComp.x - draggingComp._downPos.x, draggingComp.y - draggingComp._downPos.y);
@@ -1974,6 +2402,7 @@
                             to: { compId: target.compId, termIndex: target.termIndex },
                             current: 0
                         });
+                        SoundFX.playConnect();
                     }
                 }
                 wiringFrom = null;
@@ -1986,6 +2415,7 @@
 
         canvas.addEventListener('pointercancel', e => {
             activePointers.delete(e.pointerId);
+            rotatingComp = null;
             draggingComp = null;
             wiringFrom = null;
             isPanning = false;
@@ -2036,6 +2466,9 @@
             } else if (action === 'repairBulb') {
                 comp.burned = false;
                 comp.cracks = [];
+            } else if (action === 'repairMotor') {
+                comp.burned = false;
+                comp.temp = 25;
             }
         }
 
@@ -2063,6 +2496,26 @@
             document.getElementById('darkModeText').textContent = isDarkMode ? '開燈' : '關燈';
         });
 
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            isSoundEnabled = !isSoundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            const onIcon = document.getElementById('soundOnIcon');
+            const offIcon = document.getElementById('soundOffIcon');
+            if (isSoundEnabled) {
+                SoundFX.init();
+                onIcon.classList.remove('hidden');
+                offIcon.classList.add('hidden');
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-emerald-300');
+            } else {
+                SoundFX.updateMotorSound(0, false, false);
+                onIcon.classList.add('hidden');
+                offIcon.classList.remove('hidden');
+                btn.classList.remove('text-emerald-300');
+                btn.classList.add('text-slate-400');
+            }
+        });
+
         function updateZoomLabel() {
             document.getElementById('zoomResetBtn').textContent = `${Math.round(view.scale * 100)}%`;
         }
@@ -2070,6 +2523,23 @@
         document.getElementById('zoomResetBtn').addEventListener('click', () => {
             view = { x: 0, y: 0, scale: 1 };
             updateZoomLabel();
+        });
+
+        function applyFontScale() {
+            const panel = document.getElementById('physicsPanel');
+            if (panel) {
+                panel.style.zoom = fontScale;
+            }
+        }
+
+        document.getElementById('fontDownBtn').addEventListener('click', () => {
+            fontScale = Math.max(0.8, Math.round((fontScale - 0.1) * 10) / 10);
+            applyFontScale();
+        });
+
+        document.getElementById('fontUpBtn').addEventListener('click', () => {
+            fontScale = Math.min(1.6, Math.round((fontScale + 0.1) * 10) / 10);
+            applyFontScale();
         });
 
         document.getElementById('clearBtn').addEventListener('click', () => {
