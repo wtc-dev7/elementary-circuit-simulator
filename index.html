@@ -58,11 +58,11 @@
 
     <!-- 頂部深藍黑控制列 (還原圖片風格) -->
     <header class="z-20 flex items-center justify-between px-3 py-2.5 bg-[#131722] text-slate-100 border-b border-slate-800/90 shadow-lg">
-        <!-- 左上角通路狀態膠囊 -->
-        <div id="statusBadge" class="px-3.5 py-1.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-600/60 flex items-center gap-2">
-            <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
-            <span id="statusText">通路</span>
-        </div>
+        <!-- 左上角通路狀態膠囊 (預設僅顯示圓點，點擊展開/收合文字說明) -->
+        <button id="statusBadge" type="button" title="點擊顯示或隱藏通路狀態文字" class="tool-btn p-2.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-600/60 flex items-center justify-center gap-2 cursor-pointer">
+            <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="statusText" class="hidden whitespace-nowrap">通路</span>
+        </button>
 
         <div class="flex items-center gap-2">
             <!-- 示範電路下拉 -->
@@ -84,12 +84,15 @@
                 </div>
             </div>
 
-            <!-- 關燈觀察模式 (還原靛藍色膠囊按鈕) -->
-            <button id="darkModeBtn" class="tool-btn px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold flex items-center gap-1.5 text-white shadow-md">
-                <svg class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <!-- 關燈觀察模式 (僅保留圖示) -->
+            <button id="darkModeBtn" title="切換關燈／開燈觀察模式" class="tool-btn p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold flex items-center justify-center text-white shadow-md">
+                <svg id="moonIcon" class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
-                <span id="darkModeText">關燈</span>
+                <svg id="sunIcon" class="w-4 h-4 text-amber-200 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
             </button>
 
             <!-- 縮放重置按鈕 -->
@@ -117,6 +120,15 @@
                 </svg>
                 <span id="soundToggleText" class="hidden sm:inline">音效</span>
             </button>
+
+            <!-- 拍照截圖按鈕 -->
+            <button id="screenshotBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold flex items-center gap-1 text-sky-300" title="將目前實驗桌面截圖保存">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span class="hidden sm:inline">拍照</span>
+            </button>
         </div>
     </header>
 
@@ -124,20 +136,65 @@
     <main class="relative flex-1 w-full h-full overflow-hidden">
         <canvas id="labCanvas"></canvas>
 
+        <!-- 拍照閃光特效層 -->
+        <div id="cameraFlash" class="pointer-events-none fixed inset-0 bg-white opacity-0 transition-opacity duration-300 z-50"></div>
+
+        <!-- 拍照完成提示訊息框 -->
+        <div id="screenshotToast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 text-emerald-300 border border-emerald-500/60 text-xs sm:text-sm font-bold shadow-2xl opacity-0 transition-opacity duration-300">
+            已產生實驗桌面截圖！
+        </div>
+
+        <!-- 截圖預覽與手動下載視窗 (相容於預覽 iFrame 與行動裝置長按儲存) -->
+        <div id="screenshotModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#131722] border border-slate-600 rounded-2xl max-w-lg w-full p-4 shadow-2xl flex flex-col gap-3 text-slate-100">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm sm:text-base text-sky-300">實驗桌面截圖預覽</span>
+                    <button id="closeScreenshotModalBtn" class="tool-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">關閉</button>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-700 bg-black/40 flex items-center justify-center max-h-[55vh]">
+                    <img id="screenshotPreviewImg" alt="實驗桌面截圖" class="max-w-full max-h-[55vh] object-contain select-auto" />
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
+                    <span>若瀏覽器未自動下載，請點右側按鈕或長按圖片儲存</span>
+                    <a id="screenshotDownloadLink" download="TC-Lab-電路實驗.png" class="tool-btn shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
+                        下載圖片
+                    </a>
+                </div>
+            </div>
+        </div>
+
         <!-- 左下角浮水印 -->
         <div class="pointer-events-none absolute bottom-3 left-3 px-3.5 py-2 rounded-xl bg-[#131722]/75 text-slate-300 border border-slate-700/60 backdrop-blur-sm select-none">
             <div class="font-black text-sm tracking-wide text-slate-200 leading-tight">TC-Lab</div>
             <div class="text-[10px] text-slate-400 mt-0.5">本互動模擬由AI輔助生成，引用或改作請註明出處</div>
         </div>
 
-        <!-- 右下角即時物理公式與數據卡片 (還原圖片風格) -->
-        <div id="physicsPanel" class="pointer-events-none absolute bottom-3 right-3 w-64 sm:w-72 p-3.5 rounded-2xl bg-[#131722]/92 text-slate-100 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs">
-            <div id="panelHeadline" class="font-bold text-amber-400 text-sm mb-0.5">等待連接電路</div>
-            <div id="panelSubline" class="text-slate-300 text-xs mb-2.5">請連接電池與負載形成通路</div>
-            <div class="border-t border-slate-700/70 pt-2 mono text-[11px] space-y-1">
-                <div class="text-amber-300 font-bold">I = V ÷ R  |  P = V × I</div>
-                <div id="formulaCalc" class="text-slate-200">I = 0.00V ÷ 3.0Ω = 0.00A (0.00W)</div>
+        <!-- 右下角即時物理公式與數據卡片 (可往右下角收合) -->
+        <div id="physicsPanel" class="absolute bottom-3 right-3 flex flex-col items-end z-10">
+            <!-- 展開狀態面板 -->
+            <div id="physicsPanelExpanded" class="w-64 sm:w-72 p-3.5 rounded-2xl bg-[#131722]/92 text-slate-100 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs transition-all duration-200 origin-bottom-right">
+                <div class="flex items-start justify-between gap-2 mb-0.5">
+                    <div id="panelHeadline" class="font-bold text-amber-400 text-sm">等待連接電路</div>
+                    <button id="collapsePanelBtn" class="tool-btn shrink-0 p-1 -mr-1 -mt-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-600/70" title="收合資訊面板">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="panelSubline" class="text-slate-300 text-xs mb-2.5">請連接電池與負載形成通路</div>
+                <div class="border-t border-slate-700/70 pt-2 mono text-[11px] space-y-1">
+                    <div class="text-amber-300 font-bold">I = V ÷ R  |  P = V × I</div>
+                    <div id="formulaCalc" class="text-slate-200">I = 0.00V ÷ 3.0Ω = 0.00A (0.00W)</div>
+                </div>
             </div>
+
+            <!-- 收合狀態按鈕 (貼齊右下角) -->
+            <button id="expandPanelBtn" class="hidden tool-btn px-3 py-2 rounded-2xl bg-[#131722]/92 hover:bg-[#1e2433] text-amber-300 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs font-bold flex items-center gap-1.5" title="展開物理數據面板">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <path d="M18 15l-6-6-6 6"/>
+                </svg>
+                <span>數據</span>
+            </button>
         </div>
     </main>
 
@@ -269,6 +326,7 @@
 
         // 系統狀態
         let isDarkMode = false;
+        let isStatusExpanded = false;
         let isSoundEnabled = true;
         let fontScale = 1.0;
         let components = [];
@@ -381,7 +439,6 @@
                 const speedRatio = Math.min(4.5, maxAbsRpm / 360);
 
                 if (isBurnedSpinDown) {
-                    // 燒毀後慣性減速：低沉卡頓摩擦聲 + 音高隨轉速下滑 + 斷續抖動感
                     const jitter = (Math.random() - 0.5) * 24;
                     const stutter = Math.sin(now * 38) > -0.2 ? 1 : 0.25;
                     const brokenFreq = Math.max(28, 34 + speedRatio * 36 + jitter);
@@ -392,7 +449,6 @@
                     this.motorFilter.frequency.setTargetAtTime(brokenFilter, now, 0.03);
                     this.motorGain.gain.setTargetAtTime(brokenVol, now, 0.025);
                 } else {
-                    // 還原上一版的基礎音高與濾波設定，同時保留隨轉速持續向上延伸的音高比例
                     const baseFreq = (hasFan ? 55 : 75) + speedRatio * 75;
                     const filterFreq = (hasFan ? 260 : 380) + speedRatio * 340;
                     const targetVol = Math.min(0.11, 0.025 + speedRatio * 0.025);
@@ -428,8 +484,8 @@
         const BULB_R = 3.0;             // 燈泡電阻 (Ohm)
         const BULB_MAX_V = 3.8;         // 燈泡耐受最高電壓 (超過 3 顆串聯即燒毀)
         const MOTOR_R = 2.5;            // 小馬達電阻 (Ohm)
-        const MOTOR_MIN_V = 0.95;       // 馬達最低啟動電壓門檻 (低於 0.95V 無法克服靜摩擦力)
-        const MOTOR_MAX_V = 6.5;        // 馬達耐受最高電壓 (可承受 4 顆串聯，5 顆以上過載)
+        const MOTOR_MIN_V = 0.95;       // 馬達最低啟動電壓門檻 (V)
+        const MOTOR_MAX_V = 6.5;        // 馬達耐受最高電壓
         const MOTOR_MAX_I = 2.65;       // 馬達耐受最高電流
         const CONDUCTOR_R = 0.05;       // 良導體電阻 (Ohm)
         const TOUCH_SNAP_DIST = 26;     // 接點直接碰觸導通判定距離 (px)
@@ -659,35 +715,32 @@
             }
         }
 
-        // 計算單顆電池隨剩餘電量變化的真實電動勢 (滿電 1.56V -> 中段平穩 -> 0% 沒電基準仍保有 0.82V 殘餘電壓)
+        // 計算單顆電池隨剩餘電量變化的真實電動勢 (滿電 1.56V -> 0% 沒電基準仍保有 0.82V 殘餘電壓)
         function getBatteryEmf(charge) {
             const soc = Math.max(0, Math.min(1, charge / 100));
             if (soc > 0.15) {
-                // 85% 放電區間內從 1.56V 細微線性下降至 1.24V
                 const t = (soc - 0.15) / 0.85;
-                return 1.24 + 0.32 * t;
+                return 1.18 + 0.38 * t;
             } else {
-                // 低於 15% 電量時電壓衰減，0% 沒電基準空載電壓落在 0.82V
                 const t = soc / 0.15;
-                return 0.82 + 0.42 * Math.pow(t, 0.7);
+                return 0.82 + 0.36 * Math.pow(t, 0.75);
             }
         }
 
-        // 計算單顆電池隨剩餘電量變化的內電阻 (沒電時內電阻升高，接負載端電壓約 0.60V ~ 0.75V)
+        // 計算單顆電池隨剩餘電量升高的內電阻 (滿電 0.2Ω -> 0% 沒電時內阻升高至 1.1Ω，接負載端電壓約 0.60V~0.75V)
         function getBatteryInternalR(charge) {
             const soc = Math.max(0, Math.min(1, charge / 100));
-            return BATTERY_R_INT + 0.9 * Math.pow(1 - soc, 2);
+            return 0.2 + 0.9 * Math.pow(1 - soc, 2.2);
         }
 
-        // 計算燈泡在端電壓下的真實發光比例 (低於 0.40V 為 0%，0.40V~0.85V 呈現 1%~18% 暗橘紅微光)
+        // 計算燈泡發光亮度比例 (低於 0.40V 不亮；0.40V~0.85V 為 1%~18% 暗橘紅微光；正常電壓線性發光)
         function getBulbBrightness(voltage) {
             if (voltage < 0.40) return 0;
             if (voltage <= 0.85) {
                 const t = (voltage - 0.40) / 0.45;
                 return 0.01 + 0.17 * t;
             }
-            // 0.85V 時為 18% (0.18)，1.42V 標準額定電壓時平滑銜接至 100% (1.00)
-            return 0.18 + ((voltage - 0.85) / (1.42 - 0.85)) * 0.82;
+            return 0.18 + ((voltage - 0.85) / (1.42 - 0.85)) * (1.0 - 0.18);
         }
 
         /**
@@ -923,7 +976,6 @@
         }
 
         // 利用基爾霍夫電流定律 (KCL) 精確計算每條電線上的真實電流
-        // 只有實際連接在作用中元件之間形成迴路路徑的電線才會有電流，懸空或斷開支路的電線電流為 0
         function computeWireCurrents(wireList, contactList, branches, keyOf) {
             const adj = new Map();
             const addAdj = (u, v, edgeObj, sign) => {
@@ -945,17 +997,14 @@
                 addAdj(v, u, dc, -1);
             });
 
-            // 計算每個端點從元件流入導線網路的淨電流
             const netInjection = new Map();
             branches.forEach(b => {
                 const kNeg = keyOf(b.comp.id, 0);
                 const kPos = keyOf(b.comp.id, 1);
                 let iFromNegToPos = 0;
                 if (b.comp.type === 'battery') {
-                    // 電池內部電流由負極(0)流向正極(1)，因此正極輸出電流、負極吸回電流
                     iFromNegToPos = b.comp.current;
                 } else {
-                    // 負載元件電流由高電位端流向低電位端，b.comp.current = (vPos - vNeg)/r 代表從 1 流向 0
                     iFromNegToPos = -b.comp.current;
                 }
                 netInjection.set(kPos, (netInjection.get(kPos) || 0) + iFromNegToPos);
@@ -966,9 +1015,7 @@
             for (const startNode of adj.keys()) {
                 if (visited.has(startNode)) continue;
 
-                // 找出同一個導線連通分量中的所有端點與導線邊
                 const compNodes = [];
-                const compEdges = new Set();
                 const queue = [startNode];
                 visited.add(startNode);
 
@@ -977,7 +1024,6 @@
                     compNodes.push(curr);
                     const neighbors = adj.get(curr) || [];
                     for (const nb of neighbors) {
-                        compEdges.add(nb.edge);
                         if (!visited.has(nb.to)) {
                             visited.add(nb.to);
                             queue.push(nb.to);
@@ -985,11 +1031,9 @@
                     }
                 }
 
-                // 若此連通分量沒有任何作用中電流注入，所有電線電流維持 0
                 const hasActiveInjection = compNodes.some(n => Math.abs(netInjection.get(n) || 0) > 1e-4);
                 if (!hasActiveInjection) continue;
 
-                // 透過 DFS 生成樹分配滿足每個端點 KCL (流入=流出) 的支路電流，懸空死路支路自動為 0
                 const treeVisited = new Set();
                 function dfsFlow(u) {
                     treeVisited.add(u);
@@ -998,9 +1042,9 @@
                     for (const nb of neighbors) {
                         if (!treeVisited.has(nb.to)) {
                             const childFlow = dfsFlow(nb.to);
-                            // childFlow 為流入 nb.to 的需求，需由 u 沿 nb 邊送往 nb.to
                             if ('current' in nb.edge) {
-                                nb.edge.current = nb.sign * childFlow;
+                                // 負號確保電流從電池正極(+)流向負極(-)
+                                nb.edge.current = -nb.sign * childFlow;
                             }
                             flowNeededFromParent += childFlow;
                         }
@@ -1028,16 +1072,17 @@
 
             const activeBulb = components.find(c => c.type === 'bulb' && !c.burned && c.brightness > 0.02);
             const activeMotor = components.find(c => c.type === 'motor' && Math.abs(c.rpm) > 20);
+            const padCls = isStatusExpanded ? 'px-3.5 py-1.5' : 'p-2.5';
 
             if (isShort) {
-                tag.className = 'px-3.5 py-1.5 rounded-full bg-rose-950/90 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/70 flex items-center gap-2';
-                badgeDot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-ping';
+                tag.className = `tool-btn ${padCls} rounded-full bg-rose-950/90 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/70 flex items-center justify-center gap-2 cursor-pointer`;
+                badgeDot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-ping shrink-0';
                 headline.textContent = '警告：電池發生短路！';
                 headline.className = 'font-bold text-rose-400 text-sm mb-0.5';
                 subline.textContent = '電流過大導致電池急速發燙耗電';
             } else if (i > 0.03) {
-                tag.className = 'px-3.5 py-1.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-500/70 flex items-center gap-2';
-                badgeDot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+                tag.className = `tool-btn ${padCls} rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-500/70 flex items-center justify-center gap-2 cursor-pointer`;
+                badgeDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shrink-0';
                 headline.textContent = '成功形成通路';
                 headline.className = 'font-bold text-amber-400 text-sm mb-0.5';
                 if (activeBulb) {
@@ -1049,8 +1094,8 @@
                     subline.textContent = '電流穩定流通中';
                 }
             } else {
-                tag.className = 'px-3.5 py-1.5 rounded-full bg-slate-800/90 text-slate-300 text-xs sm:text-sm font-bold border border-slate-600/70 flex items-center gap-2';
-                badgeDot.className = 'w-3 h-3 rounded-full bg-slate-400';
+                tag.className = `tool-btn ${padCls} rounded-full bg-slate-800/90 text-slate-300 text-xs sm:text-sm font-bold border border-slate-600/70 flex items-center justify-center gap-2 cursor-pointer`;
+                badgeDot.className = 'w-3 h-3 rounded-full bg-slate-400 shrink-0';
                 headline.textContent = '目前為斷路狀態';
                 headline.className = 'font-bold text-slate-300 text-sm mb-0.5';
                 subline.textContent = '請確認接線或開關是否已形成迴路';
@@ -1106,19 +1151,17 @@
 
                 if (c.type === 'motor') {
                     const absI = Math.abs(c.current);
-                    if (!c.burned && absI > 0.04) {
+                    const hasEnoughVoltage = c.voltage >= MOTOR_MIN_V;
+                    if (!c.burned && absI > 0.04 && hasEnoughVoltage) {
                         const isOverload = c.voltage > MOTOR_MAX_V || absI > MOTOR_MAX_I;
-                        // 焦耳熱累積使馬達溫度上升 (過載時升溫較快，讓馬達先高速運轉一段時間再達 95°C 融毀)
                         const targetTemp = isOverload ? 115 : (25 + (absI * absI) * 12);
                         const heatSpeed = isOverload ? 0.36 : 0.10;
                         c.temp += (targetTemp - c.temp) * dt * heatSpeed;
 
-                        // 過載運轉期間產生高溫警告火花與煙霧
                         if (isOverload && c.temp > 55 && Math.random() < 0.25) {
                             spawnSpark(c.x - 10 + (Math.random() - 0.5) * 30, c.y + (Math.random() - 0.5) * 20, '#fb923c');
                         }
 
-                        // 溫度累積超過 95°C 導致內部線圈融毀斷路，轉速隨後慣性緩降到 0
                         if (c.temp >= 95) {
                             c.burned = true;
                             c.temp = 98;
@@ -1128,16 +1171,6 @@
                             }
                             for (let k = 0; k < 10; k++) {
                                 spawnSmoke(c.x - 10, c.y - 10);
-                            }
-                        } else if (c.voltage < MOTOR_MIN_V) {
-                            // 電池工作電壓不足 (低於 0.95V)，轉矩不足以克服靜摩擦，馬達停止轉動
-                            c.rpm *= Math.pow(0.15, dt);
-                            if (Math.abs(c.rpm) < 5) {
-                                c.rpm = 0;
-                                c.direction = 0;
-                            } else {
-                                c.direction = c.rpm > 0 ? 1 : -1;
-                                c.angle += (c.rpm / 60) * Math.PI * 2 * dt;
                             }
                         } else {
                             const targetRpm = (c.current / 0.5) * 360;
@@ -1163,11 +1196,9 @@
                         }
                     } else {
                         c.temp += (25 - c.temp) * dt * 0.35;
-                        // 燒毀的馬達持續冒煙
                         if (c.burned && Math.random() < 0.22) {
                             spawnSmoke(c.x - 8, c.y - 12);
                         }
-                        // 斷電或線圈融毀後，轉速受慣性影響緩慢遞減至 0
                         c.rpm *= Math.pow(0.22, dt);
                         if (Math.abs(c.rpm) < 5) {
                             c.rpm = 0;
@@ -1279,15 +1310,16 @@
         }
 
         // 主渲染迴圈
-        function renderLoop(now) {
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
-            lastTime = now;
-
-            updateSimulation(dt);
+        function renderLoop(now, overrideSize = null) {
+            const dt = overrideSize ? 0 : Math.min(0.05, (now - lastTime) / 1000);
+            if (!overrideSize) {
+                lastTime = now;
+                updateSimulation(dt);
+            }
 
             const rect = canvas.parentElement.getBoundingClientRect();
-            const w = rect.width;
-            const h = rect.height;
+            const w = overrideSize ? overrideSize.w : rect.width;
+            const h = overrideSize ? overrideSize.h : rect.height;
 
             // 1. 繪製深綠色切割墊方格背景
             const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
@@ -1397,7 +1429,9 @@
 
             ctx.restore();
 
-            requestAnimationFrame(renderLoop);
+            if (!overrideSize) {
+                requestAnimationFrame(renderLoop);
+            }
         }
 
         // 取得器材放大後的選取框幾何尺寸 (確保比所有接線圓點都大)
@@ -1421,7 +1455,6 @@
         function drawuprightText(text, x, y, rotation, font, fillStyle) {
             ctx.save();
             ctx.translate(x, y);
-            // 正規化角度至 [-PI, PI]
             let norm = ((rotation + Math.PI) % (Math.PI * 2) + (Math.PI * 2)) % (Math.PI * 2) - Math.PI;
             if (Math.abs(norm) > Math.PI / 2) {
                 ctx.rotate(Math.PI);
@@ -1449,7 +1482,7 @@
             ctx.restore();
         }
 
-        // 繪製電池 (還原圖片：深灰圓角外框 + 大塊亮綠電量百分比 + 金黃正極區 + 下方電壓電流數值)
+        // 繪製電池
         function drawBattery(c) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1505,10 +1538,10 @@
             ctx.roundRect(56, -10, 7, 20, [0, 4, 4, 0]);
             ctx.fill();
 
-            // 正極 + 號 (自適應防倒置)
+            // 正極 + 號
             drawuprightText('+', 39, 0, c.rotation, '900 18px sans-serif', '#0f172a');
 
-            // 左側大塊亮綠電量方塊 (還原圖片樣式)
+            // 左側大塊亮綠電量方塊
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.roundRect(-48, -18, 62, 36, 6);
@@ -1521,12 +1554,12 @@
             ctx.roundRect(-46, -16, (58 * pct) / 100, 32, 5);
             ctx.fill();
 
-            // 電量百分比文字顯示在綠色方塊正中央 (自適應防倒置)
+            // 電量百分比文字
             drawuprightText(`${Math.round(pct)}%`, -17, 1, c.rotation, 'bold 14px "JetBrains Mono", sans-serif', '#ffffff');
 
             ctx.restore();
 
-            // 電池下方端電壓與電流即時數值 (還原圖片樣式)
+            // 電池下方端電壓與電流即時數值
             ctx.save();
             ctx.font = `bold ${Math.round(12 * fontScale)}px "JetBrains Mono", sans-serif`;
             ctx.textAlign = 'center';
@@ -1538,7 +1571,7 @@
             ctx.restore();
         }
 
-        // 繪製燈泡 (還原圖片：圓形玻璃燈泡 + 螺紋金屬頭 + 深藍黑橫條底座 + 下方發亮比例與數據)
+        // 繪製燈泡
         function drawBulb(c) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1552,16 +1585,16 @@
 
             // 溫暖柔和光暈
             if (b > 0.005) {
-                const maxRadius = 52 + Math.min(2.2, b) * 75;
+                const maxRadius = 46 + Math.min(2.2, b) * 78;
                 const grad = ctx.createRadialGradient(0, -16, 4, 0, -16, maxRadius);
-                if (b < 0.25) {
-                    const vis = Math.max(0.22, b * 2.5);
-                    grad.addColorStop(0, `rgba(234, 88, 12, ${vis})`);
-                    grad.addColorStop(0.5, `rgba(194, 65, 12, ${vis * 0.45})`);
+                if (b <= 0.2) {
+                    const glowAlpha = 0.28 + (b / 0.2) * 0.45;
+                    grad.addColorStop(0, `rgba(234, 88, 12, ${glowAlpha})`);
+                    grad.addColorStop(0.55, `rgba(194, 65, 12, ${glowAlpha * 0.45})`);
                     grad.addColorStop(1, 'rgba(194, 65, 12, 0)');
                 } else if (b < 0.6) {
-                    grad.addColorStop(0, `rgba(251, 146, 60, ${0.75 * b})`);
-                    grad.addColorStop(0.5, `rgba(234, 88, 12, ${0.3 * b})`);
+                    grad.addColorStop(0, `rgba(251, 146, 60, ${0.82 * b + 0.15})`);
+                    grad.addColorStop(0.5, `rgba(234, 88, 12, ${0.35 * b})`);
                     grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
                 } else if (b <= 1.15) {
                     grad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
@@ -1601,8 +1634,8 @@
             if (c.burned) {
                 ctx.fillStyle = 'rgba(28, 25, 23, 0.86)';
             } else if (b > 0.005) {
-                if (b < 0.25) {
-                    ctx.fillStyle = `rgba(251, 146, 60, ${0.28 + b * 1.4})`;
+                if (b <= 0.2) {
+                    ctx.fillStyle = `rgba(251, 146, 60, ${0.32 + b * 1.5})`;
                 } else {
                     ctx.fillStyle = b > 1.15 ? 'rgba(255, 255, 240, 0.96)' : 'rgba(254, 240, 138, 0.85)';
                 }
@@ -1643,7 +1676,7 @@
                 ctx.lineTo(2, -15);
                 ctx.lineTo(5, -10);
                 ctx.lineTo(5, 11);
-                ctx.strokeStyle = b > 0.005 ? (b < 0.25 ? '#fb923c' : '#ffffff') : '#94a3b8';
+                ctx.strokeStyle = b > 0.2 ? '#ffffff' : (b > 0.005 ? '#fdba74' : '#94a3b8');
                 ctx.lineWidth = b > 0.005 ? 2.4 : 1.8;
                 ctx.stroke();
             }
@@ -1662,7 +1695,7 @@
             ctx.lineTo(11, 21);
             ctx.stroke();
 
-            // 深藍黑圓角底座橫條 (還原圖片樣式)
+            // 深藍黑圓角底座橫條
             ctx.fillStyle = '#1e2638';
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.8;
@@ -1673,7 +1706,7 @@
 
             ctx.restore();
 
-            // 下方黃色「發亮：100%」與電壓/電流/功率數據 (還原圖片樣式)
+            // 下方發亮比例與數據
             ctx.save();
             ctx.textAlign = 'center';
             if (c.burned) {
@@ -1683,7 +1716,7 @@
             } else {
                 const pct = Math.round(c.brightness * 100);
                 ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
-                ctx.fillStyle = pct > 0 ? '#fbbf24' : '#cbd5e1';
+                ctx.fillStyle = pct > 20 ? '#fbbf24' : (pct > 0 ? '#fb923c' : '#cbd5e1');
                 ctx.fillText(`發亮：${pct}%`, c.x, c.y + 75);
 
                 ctx.font = `bold ${Math.round(11 * fontScale)}px "JetBrains Mono", sans-serif`;
@@ -1719,7 +1752,7 @@
                 ctx.stroke();
             }
 
-            // 馬達深藍灰金屬外殼 (線圈融毀時變焦黑)
+            // 馬達深藍灰金屬外殼
             ctx.fillStyle = c.burned ? '#1c1917' : '#1e2638';
             ctx.strokeStyle = c.burned ? '#ef4444' : '#334155';
             ctx.lineWidth = 2;
@@ -1796,7 +1829,7 @@
                 ctx.restore();
             }
 
-            // 馬達本體標籤 (自適應防倒置)
+            // 馬達本體標籤
             drawuprightText('M', 0, 0, c.rotation, '900 18px "JetBrains Mono", sans-serif', c.burned ? '#ef4444' : '#38bdf8');
 
             ctx.restore();
@@ -1819,13 +1852,14 @@
                 } else {
                     ctx.font = `bold ${Math.round(12 * fontScale)}px "Noto Sans TC", sans-serif`;
                     ctx.fillStyle = '#cbd5e1';
-                    ctx.fillText(`${c.hasFan ? '風扇馬達 (停止)' : '小馬達 (停止)'}${tempStr}`, c.x, c.y + 66);
+                    const lowVNote = (c.voltage > 0.05 && c.voltage < MOTOR_MIN_V) ? ` (${c.voltage.toFixed(2)}V 電壓不足)` : '';
+                    ctx.fillText(`${c.hasFan ? '風扇馬達' : '小馬達'}${lowVNote || ' (停止)'}${tempStr}`, c.x, c.y + 66);
                 }
             }
             ctx.restore();
         }
 
-        // 繪製機場紅白條紋測風袋 (Windsock)，依節數展現顯著飛揚角度差異
+        // 繪製機場紅白條紋測風袋
         function drawFlag(c) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1841,7 +1875,7 @@
             ctx.ellipse(-18, 46, 18, 6, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 旗桿 (微向左移，留出右側空間給長型測風袋)
+            // 旗桿
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 4;
             ctx.lineCap = 'round';
@@ -1856,12 +1890,10 @@
             ctx.arc(-18, -50, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 依據節數計算測風袋下垂/飛起角度，並根據風向旋轉布旗朝向
             const knots = c.knots || 0;
             const liftRatio = Math.min(1, knots / 15);
             const droopAngle = (1 - Math.pow(liftRatio, 0.85)) * 1.42;
 
-            // 計算相對於旗桿局部座標系的風向向量
             const localWind = rotatePoint(c.windDirX ?? 1, c.windDirY ?? 0, -c.rotation);
             const isFacingLeft = localWind.x < 0;
             const windPitch = Math.atan2(localWind.y, Math.abs(localWind.x)) * liftRatio;
@@ -1873,10 +1905,8 @@
             }
             ctx.rotate(droopAngle + windPitch);
 
-            // 繪製 5 節紅白相間機場測風袋 (總長 84px，入口寬 20px，出口寬 9px)
             const segments = 5;
             const totalLen = 84;
-            const segLen = totalLen / segments;
 
             for (let s = 0; s < segments; s++) {
                 const t0 = s / segments;
@@ -1884,12 +1914,10 @@
                 const x0 = t0 * totalLen;
                 const x1 = t1 * totalLen;
 
-                // 隨風力產生的波浪抖動 (有風時尾端波動更明顯)
                 const amp = (0.8 + liftRatio * 4.5) * t1;
                 const wave0 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t0 * 3.5) * amp * (t0 / t1) : 0;
                 const wave1 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t1 * 3.5) * amp : 0;
 
-                // 充氣鼓脹高度 (無風時略扁，強風時飽滿)
                 const inflate = 0.72 + liftRatio * 0.28;
                 const halfH0 = (10 * (1 - t0 * 0.55)) * inflate;
                 const halfH1 = (10 * (1 - t1 * 0.55)) * inflate;
@@ -2072,18 +2100,16 @@
             ctx.restore();
         }
 
-        // 繪製被選取器材的「外推旋轉與刪除按鈕」(徹底避開接線圓點)
+        // 繪製被選取器材的外推旋轉與刪除按鈕
         function drawComponentControls(c) {
             const buttons = getComponentControlButtons(c);
             buttons.forEach(btn => {
                 ctx.save();
-                // 按鈕陰影
                 ctx.beginPath();
                 ctx.arc(btn.x, btn.y + 2, btn.r, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(0,0,0,0.45)';
                 ctx.fill();
 
-                // 按鈕主體
                 ctx.beginPath();
                 ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2);
                 ctx.fillStyle = btn.bg;
@@ -2101,9 +2127,8 @@
             });
         }
 
-        // 取得選取器材的功能按鈕位置 (依據放大外框的四個外角定位，絕不與接點重疊)
+        // 取得選取器材的功能按鈕位置
         function getComponentControlButtons(c) {
-            // 計算旋轉後外框包圍盒半寬與半高，將按鈕推至外框頂角外側
             const b = getSelectionBounds(c);
             const absCos = Math.abs(Math.cos(c.rotation));
             const absSin = Math.abs(Math.sin(c.rotation));
@@ -2114,9 +2139,7 @@
             const cornerY = halfH + 6;
 
             const btns = [
-                // 左上角旋轉按鈕 (按住拖曳可 360° 自由旋轉)
                 { action: 'rotate', x: c.x - cornerX, y: c.y - cornerY, r: 16, bg: '#2563eb', label: '↻' },
-                // 右上角刪除按鈕 (位於外框右上角外側)
                 { action: 'delete', x: c.x + cornerX, y: c.y - cornerY, r: 16, bg: '#dc2626', label: '✕' }
             ];
 
@@ -2178,7 +2201,6 @@
             const color = wireColors[idx % wireColors.length];
             const mid = drawCurvedWire(p1.x, p1.y, p2.x, p2.y, color, false, wire.current || 0);
 
-            // 最上層電線中點拆除按鈕
             ctx.save();
             ctx.beginPath();
             ctx.arc(mid.x, mid.y, 13, 0, Math.PI * 2);
@@ -2279,7 +2301,6 @@
             const sy = e.clientY - rect.top;
             activePointers.set(e.pointerId, { x: sx, y: sy });
 
-            // 雙指觸控啟動縮放
             if (activePointers.size === 2) {
                 draggingComp = null;
                 wiringFrom = null;
@@ -2305,7 +2326,7 @@
                 }
             }
 
-            // 2. 檢測已選取器材的功能按鈕 (外框四角的旋轉、刪除、裝拆扇葉、壓下開關)
+            // 2. 檢測已選取器材的功能按鈕
             if (selectedCompId) {
                 const sel = components.find(c => c.id === selectedCompId);
                 if (sel) {
@@ -2326,7 +2347,7 @@
                 }
             }
 
-            // 3. 檢測金屬接線圓點 (拉線)
+            // 3. 檢測金屬接線圓點
             for (let i = components.length - 1; i >= 0; i--) {
                 const terms = getTerminals(components[i]);
                 for (const t of terms) {
@@ -2338,7 +2359,7 @@
                 }
             }
 
-            // 4. 檢測點擊器材本體 (選取與拖曳移動)
+            // 4. 檢測點擊器材本體
             for (let i = components.length - 1; i >= 0; i--) {
                 const c = components[i];
                 if (Math.hypot(wPos.x - c.x, wPos.y - c.y) <= 56) {
@@ -2352,7 +2373,7 @@
                 }
             }
 
-            // 5. 點擊空白處：取消選取並啟動畫布平移
+            // 5. 點擊空白處
             selectedCompId = null;
             isPanning = true;
             panStart = { x: sx - view.x, y: sy - view.y };
@@ -2405,7 +2426,6 @@
         canvas.addEventListener('pointerup', e => {
             activePointers.delete(e.pointerId);
 
-            // 若只是輕點旋轉按鈕而未拖曳，則順時針旋轉 45 度方便微調
             if (rotatingComp) {
                 if (!rotatingComp._moved) {
                     rotatingComp.rotation = (rotatingComp.rotation + Math.PI / 4) % (Math.PI * 2);
@@ -2527,9 +2547,20 @@
             });
         });
 
+        document.getElementById('statusBadge').addEventListener('click', () => {
+            isStatusExpanded = !isStatusExpanded;
+            const badge = document.getElementById('statusBadge');
+            const textEl = document.getElementById('statusText');
+            textEl.classList.toggle('hidden', !isStatusExpanded);
+            badge.classList.toggle('px-3.5', isStatusExpanded);
+            badge.classList.toggle('py-1.5', isStatusExpanded);
+            badge.classList.toggle('p-2.5', !isStatusExpanded);
+        });
+
         document.getElementById('darkModeBtn').addEventListener('click', () => {
             isDarkMode = !isDarkMode;
-            document.getElementById('darkModeText').textContent = isDarkMode ? '開燈' : '關燈';
+            document.getElementById('moonIcon').classList.toggle('hidden', isDarkMode);
+            document.getElementById('sunIcon').classList.toggle('hidden', !isDarkMode);
         });
 
         document.getElementById('soundToggleBtn').addEventListener('click', () => {
@@ -2584,6 +2615,140 @@
             directContacts = [];
             particles = [];
             selectedCompId = null;
+        });
+
+        // 右下角資訊面板收合與展開控制
+        const physicsPanelExpanded = document.getElementById('physicsPanelExpanded');
+        const expandPanelBtn = document.getElementById('expandPanelBtn');
+
+        document.getElementById('collapsePanelBtn').addEventListener('click', e => {
+            e.stopPropagation();
+            physicsPanelExpanded.classList.add('hidden');
+            expandPanelBtn.classList.remove('hidden');
+        });
+
+        expandPanelBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            expandPanelBtn.classList.add('hidden');
+            physicsPanelExpanded.classList.remove('hidden');
+        });
+
+        // 拍照截圖功能：將目前實驗桌面上所有器材、電線、數值與狀態列匯出為 PNG 圖片
+        const screenshotModal = document.getElementById('screenshotModal');
+        const screenshotPreviewImg = document.getElementById('screenshotPreviewImg');
+        const screenshotDownloadLink = document.getElementById('screenshotDownloadLink');
+
+        document.getElementById('closeScreenshotModalBtn').addEventListener('click', () => {
+            screenshotModal.classList.add('hidden');
+        });
+        screenshotModal.addEventListener('click', e => {
+            if (e.target === screenshotModal) screenshotModal.classList.add('hidden');
+        });
+
+        document.getElementById('screenshotBtn').addEventListener('click', () => {
+            SoundFX.init();
+            SoundFX.playTone(950, 1400, 0.06, 'sine', 0.12);
+
+            // 螢幕閃光與提示動畫
+            const flash = document.getElementById('cameraFlash');
+            const toast = document.getElementById('screenshotToast');
+            flash.style.opacity = '0.65';
+            setTimeout(() => { flash.style.opacity = '0'; }, 80);
+
+            toast.style.opacity = '1';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
+
+            // 建立離屏畫布並自動框選所有桌上物件（若無物件則截取目前畫面）
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const exportCanvas = document.createElement('canvas');
+            const eCtx = exportCanvas.getContext('2d');
+
+            let targetX = view.x;
+            let targetY = view.y;
+            let targetScale = view.scale;
+            let outW = rect.width;
+            let outH = rect.height;
+
+            if (components.length > 0) {
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                components.forEach(c => {
+                    minX = Math.min(minX, c.x - 115);
+                    minY = Math.min(minY, c.y - 95);
+                    maxX = Math.max(maxX, c.x + 125);
+                    maxY = Math.max(maxY, c.y + 115);
+                });
+                const pad = 48;
+                const boxW = Math.max(420, (maxX - minX) + pad * 2);
+                const boxH = Math.max(320, (maxY - minY) + pad * 2);
+                outW = Math.max(rect.width, boxW);
+                outH = Math.max(rect.height, boxH);
+                targetScale = 1;
+                targetX = (outW - (minX + maxX)) / 2;
+                targetY = (outH - (minY + maxY)) / 2;
+            }
+
+            exportCanvas.width = outW * dpr;
+            exportCanvas.height = outH * dpr;
+            eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 暫時切換主畫布狀態繪製乾淨完整截圖（隱藏控制外框按鈕）
+            const prevView = { ...view };
+            const prevSelected = selectedCompId;
+            const prevW = canvas.width;
+            const prevH = canvas.height;
+
+            view = { x: targetX, y: targetY, scale: targetScale };
+            selectedCompId = null;
+            canvas.width = outW * dpr;
+            canvas.height = outH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            renderLoop(performance.now(), { w: outW, h: outH });
+            eCtx.drawImage(canvas, 0, 0, outW, outH);
+
+            // 恢復主畫布原本視角與尺寸
+            view = prevView;
+            selectedCompId = prevSelected;
+            canvas.width = prevW;
+            canvas.height = prevH;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 繪製左下角浮水印於截圖上
+            eCtx.save();
+            eCtx.fillStyle = 'rgba(19, 23, 34, 0.78)';
+            eCtx.beginPath();
+            eCtx.roundRect(14, outH - 54, 248, 40, 10);
+            eCtx.fill();
+            eCtx.fillStyle = '#e2e8f0';
+            eCtx.font = '900 13px "Noto Sans TC", sans-serif';
+            eCtx.fillText('TC-Lab 電路實驗室', 24, outH - 36);
+            eCtx.fillStyle = '#94a3b8';
+            eCtx.font = '10px "Noto Sans TC", sans-serif';
+            eCtx.fillText(new Date().toLocaleString('zh-TW'), 24, outH - 21);
+            eCtx.restore();
+
+            // 同步轉出 PNG DataURL，避免非同步 toBlob 失去點擊手勢權限或遭 iFrame 沙盒擋下
+            const dataUrl = exportCanvas.toDataURL('image/png');
+            const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            const fileName = `TC-Lab-電路實驗-${ts}.png`;
+
+            screenshotPreviewImg.src = dataUrl;
+            screenshotDownloadLink.href = dataUrl;
+            screenshotDownloadLink.download = fileName;
+            screenshotModal.classList.remove('hidden');
+
+            try {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } catch (err) {
+                // 若受限於沙盒環境，使用者仍可直接從跳出的預覽視窗點擊「下載圖片」或長按儲存
+            }
         });
 
         function loadPreset(name) {
