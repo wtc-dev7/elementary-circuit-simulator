@@ -58,11 +58,21 @@
 
     <!-- 頂部深藍黑控制列 (還原圖片風格) -->
     <header class="z-20 flex items-center justify-between px-3 py-2.5 bg-[#131722] text-slate-100 border-b border-slate-800/90 shadow-lg">
-        <!-- 左上角通路狀態膠囊 (預設僅顯示圓點，點擊展開/收合文字說明) -->
-        <button id="statusBadge" type="button" title="點擊顯示或隱藏通路狀態文字" class="tool-btn p-2.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-600/60 flex items-center justify-center gap-2 cursor-pointer">
-            <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="statusText" class="hidden whitespace-nowrap">通路</span>
-        </button>
+        <!-- 左上角：通路狀態膠囊 + 物理公式按鈕 -->
+        <div class="flex items-center gap-2">
+            <button id="statusBadge" type="button" title="點擊顯示或隱藏通路狀態文字" class="tool-btn p-2.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-600/60 flex items-center justify-center gap-2 cursor-pointer">
+                <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="statusText" class="hidden whitespace-nowrap">通路</span>
+            </button>
+            <button id="formulaBtn" type="button" title="查看本模擬使用的所有物理公式（依學習階段分類）" class="tool-btn px-3 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-amber-500/50 text-xs sm:text-sm font-bold flex items-center gap-1.5 text-amber-300 cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <path d="M8 7h8M8 11h6"/>
+                </svg>
+                <span>物理公式</span>
+            </button>
+        </div>
 
         <div class="flex items-center gap-2">
             <!-- 示範電路下拉 -->
@@ -159,6 +169,123 @@
                     <a id="screenshotDownloadLink" download="TC-Lab-電路實驗.png" class="tool-btn shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
                         下載圖片
                     </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 物理公式一覽視窗（依學習階段分類） -->
+        <div id="formulaModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-[#131722] border border-slate-600 rounded-2xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col text-slate-100 overflow-hidden">
+                <!-- 標題列 -->
+                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/80 bg-[#181e2c]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-amber-300 font-black text-sm sm:text-base">本實驗室使用的物理公式一覽</span>
+                        <span class="hidden sm:inline text-[11px] text-slate-400">依學習階段分類</span>
+                    </div>
+                    <button id="closeFormulaModalBtn" type="button" class="tool-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">關閉</button>
+                </div>
+
+                <!-- 學習階段篩選分頁 -->
+                <div class="flex items-center gap-1.5 px-4 py-2.5 border-b border-slate-800 bg-[#151a27] overflow-x-auto no-scrollbar">
+                    <button type="button" data-stage-filter="all" class="stage-tab tool-btn shrink-0 px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">全部階段</button>
+                    <button type="button" data-stage-filter="elementary" class="stage-tab tool-btn shrink-0 px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700 cursor-pointer">國小自然</button>
+                    <button type="button" data-stage-filter="junior" class="stage-tab tool-btn shrink-0 px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-sky-300 hover:bg-slate-700 cursor-pointer">國中理化</button>
+                    <button type="button" data-stage-filter="senior" class="stage-tab tool-btn shrink-0 px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer">高中物理</button>
+                </div>
+
+                <!-- 公式內容區 -->
+                <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm" style="touch-action: pan-y;">
+
+                    <!-- 階段一：國小自然 -->
+                    <section data-stage="elementary" class="formula-stage-section rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-black text-emerald-300 text-sm sm:text-base">階段一：國小自然（電的連接與現象）</h3>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-200 border border-emerald-600/40">基礎觀念</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">電池串聯（電壓相加）</div>
+                                <div class="mono text-amber-300 font-bold text-xs">V_總 = V₁ + V₂ + ...</div>
+                                <div class="text-[11px] text-slate-400 mt-1">正負極首尾相接，電壓疊加、燈泡更亮、馬達更快；超過 <span class="mono text-rose-300">3.8V</span> 燈泡會燒毀。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">電池並聯（電壓不變、更持久）</div>
+                                <div class="mono text-amber-300 font-bold text-xs">V_總 = V₁ = V₂</div>
+                                <div class="text-[11px] text-slate-400 mt-1">正極接正極、負極接負極，端電壓維持約 <span class="mono text-slate-200">1.5V</span>，總電量與供電時間倍增。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">燈泡串聯與並聯</div>
+                                <div class="mono text-amber-300 font-bold text-xs">串聯分壓變暗 ｜ 並聯獨立發亮</div>
+                                <div class="text-[11px] text-slate-400 mt-1">串聯時任一燈泡燒毀或拔除即成斷路；並聯時各支路互不影響。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">馬達極性與測風袋風速</div>
+                                <div class="mono text-amber-300 font-bold text-xs">電流反向 → 轉向相反（順/逆時針）</div>
+                                <div class="text-[11px] text-slate-400 mt-1">測風袋共 5 節，每 <span class="mono text-sky-300">3 節風速</span> 吹起 1 節（<span class="mono text-sky-300">15 節</span> 時 5 節全平舉）。</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 階段二：國中理化 -->
+                    <section data-stage="junior" class="formula-stage-section rounded-xl border border-sky-500/30 bg-sky-950/20 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-black text-sky-300 text-sm sm:text-base">階段二：國中理化（歐姆定律與電功率）</h3>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-900/60 text-sky-200 border border-sky-600/40">定量計算</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">歐姆定律</div>
+                                <div class="mono text-sky-300 font-bold text-xs">I = V ÷ R （V = I × R）</div>
+                                <div class="text-[11px] text-slate-400 mt-1">本模擬元件電阻：燈泡 <span class="mono text-slate-200">3.0Ω</span>、馬達 <span class="mono text-slate-200">2.5Ω</span>、良導體 <span class="mono text-slate-200">0.05Ω</span>、導線 <span class="mono text-slate-200">0.001Ω</span>。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">串聯與並聯等效電阻</div>
+                                <div class="mono text-sky-300 font-bold text-xs">串聯：R_總 = R₁ + R₂<br>並聯：1/R_總 = 1/R₁ + 1/R₂</div>
+                                <div class="text-[11px] text-slate-400 mt-1">串聯各元件電流相同；並聯各支路電壓相同、總電流為支路電流之和。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">電功率</div>
+                                <div class="mono text-sky-300 font-bold text-xs">P = V × I = I² × R = V² ÷ R</div>
+                                <div class="text-[11px] text-slate-400 mt-1">決定燈泡發光強度與電池電量消耗速率（單位：瓦特 W）。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">電流熱效應（焦耳定律）與短路</div>
+                                <div class="mono text-sky-300 font-bold text-xs">H ∝ I² × R × t</div>
+                                <div class="text-[11px] text-slate-400 mt-1">電池短路時外部電阻趨近 0，電流暴增使電池急劇升溫至 <span class="mono text-rose-300">96°C</span>；馬達過載達 <span class="mono text-rose-300">95°C</span> 線圈熔毀。</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 階段三：高中物理 -->
+                    <section data-stage="senior" class="formula-stage-section rounded-xl border border-purple-500/30 bg-purple-950/20 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-black text-purple-300 text-sm sm:text-base">階段三：高中物理（電路網格求解與真實電池模型）</h3>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-900/60 text-purple-200 border border-purple-600/40">進階模型</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">真實電池端電壓與內電阻</div>
+                                <div class="mono text-purple-300 font-bold text-xs">V_端 = ε - I × r_內</div>
+                                <div class="text-[11px] text-slate-400 mt-1">滿電時電動勢 <span class="mono text-slate-200">ε = 1.56V</span>、<span class="mono text-slate-200">r_內 = 0.20Ω</span>；隨電量耗盡電動勢降至 <span class="mono text-slate-200">0V</span>、內阻升至 <span class="mono text-slate-200">1.10Ω</span>。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">克希荷夫電流定律（KCL）</div>
+                                <div class="mono text-purple-300 font-bold text-xs">Σ I_流入 = Σ I_流出</div>
+                                <div class="text-[11px] text-slate-400 mt-1">任意連接點（含平行導線、三角形迴路、多電池網格）之淨電流和恆為 0。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">克希荷夫電壓定律（KVL）與節點法</div>
+                                <div class="mono text-purple-300 font-bold text-xs">Σ ΔV_迴路 = 0 ｜ [G][V] = [I]</div>
+                                <div class="text-[11px] text-slate-400 mt-1">透過改良節點電壓法（MNA）依連通分量各自接地聯立求解，支援任意複雜交錯電路。</div>
+                            </div>
+                            <div class="rounded-lg bg-[#0f1420] border border-slate-700/70 p-2.5">
+                                <div class="font-bold text-slate-200 mb-1">馬達轉速與風場衰減模型</div>
+                                <div class="mono text-purple-300 font-bold text-xs">RPM = (I / 0.5) × 360 （V ≥ 0.95V）<br>knots = (|RPM|/360) × 8.5 × (1 - d/460) × cosθ</div>
+                                <div class="text-[11px] text-slate-400 mt-1">馬達需達啟動電壓門檻才轉動；測風袋受多台風扇向量疊加、距離衰減與吹拂夾角影響。</div>
+                            </div>
+                        </div>
+                    </section>
+
                 </div>
             </div>
         </div>
@@ -328,7 +455,7 @@
         let isDarkMode = false;
         let isStatusExpanded = false;
         let isSoundEnabled = true;
-        let fontScale = 1.0;
+        let fontScale = 1.25;
         let components = [];
         let wires = [];
         let directContacts = [];
@@ -488,6 +615,7 @@
         const MOTOR_MAX_V = 6.5;        // 馬達耐受最高電壓
         const MOTOR_MAX_I = 2.65;       // 馬達耐受最高電流
         const CONDUCTOR_R = 0.05;       // 良導體電阻 (Ohm)
+        const WIRE_R = 0.001;           // 導線與直接碰觸接觸電阻 (Ohm)
         const TOUCH_SNAP_DIST = 26;     // 接點直接碰觸導通判定距離 (px)
 
         // 器材類型中文名稱
@@ -715,19 +843,20 @@
             }
         }
 
-        // 計算單顆電池隨剩餘電量變化的真實電動勢 (滿電 1.56V -> 0% 沒電基準仍保有 0.82V 殘餘電壓)
+        // 計算單顆電池隨剩餘電量變化的真實電動勢 (滿電 1.56V -> 低電量急劇下降，0% 完全耗盡時電動勢為 0V，避免永動機現象)
         function getBatteryEmf(charge) {
             const soc = Math.max(0, Math.min(1, charge / 100));
+            if (soc <= 0) return 0;
             if (soc > 0.15) {
                 const t = (soc - 0.15) / 0.85;
                 return 1.18 + 0.38 * t;
             } else {
                 const t = soc / 0.15;
-                return 0.82 + 0.36 * Math.pow(t, 0.75);
+                return 1.18 * Math.pow(t, 0.55);
             }
         }
 
-        // 計算單顆電池隨剩餘電量升高的內電阻 (滿電 0.2Ω -> 0% 沒電時內阻升高至 1.1Ω，接負載端電壓約 0.60V~0.75V)
+        // 計算單顆電池隨剩餘電量升高的內電阻 (滿電 0.2Ω -> 0% 沒電時內阻升高至 1.1Ω)
         function getBatteryInternalR(charge) {
             const soc = Math.max(0, Math.min(1, charge / 100));
             return 0.2 + 0.9 * Math.pow(1 - soc, 2.2);
@@ -745,6 +874,8 @@
 
         /**
          * 真實電路求解器 (節點電壓法 Modified Nodal Analysis)
+         * 將每個接線端子視為獨立節點，電線與直接碰觸以極小電阻 WIRE_R 建模，
+         * 並依連通分量分別接地求解，確保任意串並聯、多迴路、平行導線與獨立多電路皆符合 KCL/KVL 真實物理。
          */
         function solveCircuit() {
             components.forEach(c => {
@@ -754,66 +885,55 @@
                 if (c.type === 'battery') c.isShorted = false;
                 if (c.type === 'bulb') c.brightness = 0;
             });
-
-            const parent = new Map();
-            const keyOf = (cid, tid) => `${cid}_${tid}`;
-
-            components.forEach(c => {
-                getTerminals(c).forEach(t => {
-                    const k = keyOf(t.compId, t.termIndex);
-                    parent.set(k, k);
-                });
-            });
-
-            function find(k) {
-                if (parent.get(k) !== k) {
-                    parent.set(k, find(parent.get(k)));
-                }
-                return parent.get(k);
-            }
-
-            function union(k1, k2) {
-                if (!parent.has(k1) || !parent.has(k2)) return;
-                const r1 = find(k1);
-                const r2 = find(k2);
-                if (r1 !== r2) parent.set(r1, r2);
-            }
-
             wires.forEach(w => {
-                union(keyOf(w.from.compId, w.from.termIndex), keyOf(w.to.compId, w.to.termIndex));
+                w.current = 0;
             });
 
-            directContacts.forEach(dc => {
-                union(keyOf(dc.from.compId, dc.from.termIndex), keyOf(dc.to.compId, dc.to.termIndex));
-            });
-
+            const keyOf = (cid, tid) => `${cid}_${tid}`;
             const branches = [];
+
             components.forEach(c => {
                 if (c.type === 'flag') return;
-                const n0 = find(keyOf(c.id, 0));
-                const n1 = find(keyOf(c.id, 1));
-                if (!n0 || !n1) return;
+                const n0 = keyOf(c.id, 0);
+                const n1 = keyOf(c.id, 1);
 
                 if (c.type === 'battery') {
                     const emf = getBatteryEmf(c.charge);
                     const rInt = getBatteryInternalR(c.charge);
-                    branches.push({ comp: c, nNeg: n0, nPos: n1, emf, r: rInt });
+                    branches.push({ kind: 'comp', comp: c, nNeg: n0, nPos: n1, emf, r: rInt });
                 } else if (c.type === 'bulb') {
                     if (!c.burned) {
-                        branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: BULB_R });
+                        branches.push({ kind: 'comp', comp: c, nNeg: n0, nPos: n1, emf: 0, r: BULB_R });
                     }
                 } else if (c.type === 'motor') {
                     if (!c.burned) {
-                        branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: MOTOR_R });
+                        // A 端 (termIndex 0) 接正極、B 端 (termIndex 1) 接負極時為順時針正轉 (向右吹風)
+                        branches.push({ kind: 'comp', comp: c, nNeg: n1, nPos: n0, emf: 0, r: MOTOR_R });
                     }
                 } else if (c.type === 'paperSwitch') {
                     if (c.closed) {
-                        branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: CONDUCTOR_R });
+                        branches.push({ kind: 'comp', comp: c, nNeg: n0, nPos: n1, emf: 0, r: CONDUCTOR_R });
                     }
                 } else if (c.type === 'material') {
                     if (c.conductive) {
-                        branches.push({ comp: c, nNeg: n0, nPos: n1, emf: 0, r: CONDUCTOR_R });
+                        branches.push({ kind: 'comp', comp: c, nNeg: n0, nPos: n1, emf: 0, r: CONDUCTOR_R });
                     }
+                }
+            });
+
+            wires.forEach(w => {
+                const u = keyOf(w.from.compId, w.from.termIndex);
+                const v = keyOf(w.to.compId, w.to.termIndex);
+                if (u !== v) {
+                    branches.push({ kind: 'wire', wire: w, nNeg: v, nPos: u, emf: 0, r: WIRE_R });
+                }
+            });
+
+            directContacts.forEach(dc => {
+                const u = keyOf(dc.from.compId, dc.from.termIndex);
+                const v = keyOf(dc.to.compId, dc.to.termIndex);
+                if (u !== v) {
+                    branches.push({ kind: 'contact', nNeg: v, nPos: u, emf: 0, r: WIRE_R });
                 }
             });
 
@@ -822,56 +942,95 @@
                 return;
             }
 
-            const nodeSet = new Set();
-            branches.forEach(b => {
-                nodeSet.add(b.nNeg);
-                nodeSet.add(b.nPos);
-            });
-            const nodes = Array.from(nodeSet);
-            const nodeIdx = new Map();
-            nodes.forEach((n, i) => nodeIdx.set(n, i));
+            // 建立節點鄰接表以切分連通分量
+            const adjNodes = new Map();
+            const addNodeEdge = (a, b) => {
+                if (!adjNodes.has(a)) adjNodes.set(a, []);
+                if (!adjNodes.has(b)) adjNodes.set(b, []);
+                adjNodes.get(a).push(b);
+                adjNodes.get(b).push(a);
+            };
+            branches.forEach(b => addNodeEdge(b.nNeg, b.nPos));
 
-            const N = nodes.length;
-            const G = Array.from({ length: N }, () => new Float64Array(N));
-            const I_vec = new Float64Array(N);
+            const visited = new Set();
+            const nodeVoltage = new Map();
 
-            for (let i = 0; i < N; i++) {
-                G[i][i] += 1e-9;
-            }
+            for (const startNode of adjNodes.keys()) {
+                if (visited.has(startNode)) continue;
 
-            branches.forEach(b => {
-                const u = nodeIdx.get(b.nNeg);
-                const v = nodeIdx.get(b.nPos);
-                const g = 1 / b.r;
-                G[u][u] += g;
-                G[v][v] += g;
-                G[u][v] -= g;
-                G[v][u] -= g;
-
-                if (b.emf !== 0) {
-                    const iSource = b.emf * g;
-                    I_vec[v] += iSource;
-                    I_vec[u] -= iSource;
+                const compNodes = [];
+                const queue = [startNode];
+                visited.add(startNode);
+                while (queue.length > 0) {
+                    const curr = queue.shift();
+                    compNodes.push(curr);
+                    const nbs = adjNodes.get(curr) || [];
+                    for (const nb of nbs) {
+                        if (!visited.has(nb)) {
+                            visited.add(nb);
+                            queue.push(nb);
+                        }
+                    }
                 }
-            });
 
-            for (let j = 0; j < N; j++) {
-                G[0][j] = 0;
-                G[j][0] = 0;
+                const nodeSet = new Set(compNodes);
+                const compBranches = branches.filter(b => nodeSet.has(b.nNeg) && nodeSet.has(b.nPos));
+                const hasEmf = compBranches.some(b => b.emf !== 0);
+                if (!hasEmf) {
+                    compNodes.forEach(n => nodeVoltage.set(n, 0));
+                    continue;
+                }
+
+                const nodeIdx = new Map();
+                compNodes.forEach((n, i) => nodeIdx.set(n, i));
+                const N = compNodes.length;
+                const G = Array.from({ length: N }, () => new Float64Array(N));
+                const I_vec = new Float64Array(N);
+
+                compBranches.forEach(b => {
+                    const u = nodeIdx.get(b.nNeg);
+                    const v = nodeIdx.get(b.nPos);
+                    const g = 1 / b.r;
+                    G[u][u] += g;
+                    G[v][v] += g;
+                    G[u][v] -= g;
+                    G[v][u] -= g;
+
+                    if (b.emf !== 0) {
+                        const iSource = b.emf * g;
+                        I_vec[v] += iSource;
+                        I_vec[u] -= iSource;
+                    }
+                });
+
+                // 每個連通分量各自接地 node 0，消除浮動節點誤差
+                for (let j = 0; j < N; j++) {
+                    G[0][j] = 0;
+                    G[j][0] = 0;
+                }
+                G[0][0] = 1;
+                I_vec[0] = 0;
+
+                const V = solveLinearSystem(G, I_vec);
+                compNodes.forEach((n, i) => nodeVoltage.set(n, V[i]));
             }
-            G[0][0] = 1;
-            I_vec[0] = 0;
-
-            const V = solveLinearSystem(G, I_vec);
 
             let totalLoadCurrent = 0;
-            let activeBatteries = 0;
-            let hasShortCircuit = false;
+            let totalLoadPower = 0;
+            let activeBatteries = [];
+            let shortedBatteries = [];
 
             branches.forEach(b => {
-                const vNeg = V[nodeIdx.get(b.nNeg)];
-                const vPos = V[nodeIdx.get(b.nPos)];
+                const vNeg = nodeVoltage.get(b.nNeg) ?? 0;
+                const vPos = nodeVoltage.get(b.nPos) ?? 0;
                 const vDiff = vPos - vNeg;
+
+                if (b.kind === 'wire') {
+                    // w.from 為 nPos，w.to 為 nNeg；電流由 w.from 流向 w.to 時為正
+                    b.wire.current = vDiff / b.r;
+                    return;
+                }
+                if (b.kind === 'contact') return;
 
                 if (b.comp.type === 'battery') {
                     const iOut = (b.emf - vDiff) / b.r;
@@ -879,12 +1038,13 @@
                     b.comp.current = iOut;
                     b.comp.power = Math.abs(vDiff * iOut);
 
-                    if (iOut > 0.05) {
-                        activeBatteries++;
+                    if (iOut > 0.03) {
+                        activeBatteries.push({ comp: b.comp, emf: b.emf, r: b.r, iOut, vDiff });
                     }
-                    if (Math.abs(iOut) > 4.2 && b.comp.charge > 0) {
+                    const isTrueShort = Math.abs(iOut) > 3.2 || (iOut > 1.2 && vDiff >= 0 && vDiff < 0.15 * b.emf);
+                    if (b.comp.charge > 0 && isTrueShort) {
                         b.comp.isShorted = true;
-                        hasShortCircuit = true;
+                        shortedBatteries.push({ comp: b.comp, emf: b.emf, r: b.r, iOut });
                     }
                 } else {
                     const iLoad = vDiff / b.r;
@@ -892,8 +1052,11 @@
                     b.comp.current = iLoad;
                     b.comp.power = Math.abs(vDiff * iLoad);
 
-                    if (Math.abs(iLoad) > 0.02) {
-                        totalLoadCurrent += Math.abs(iLoad);
+                    if (b.comp.type === 'bulb' || b.comp.type === 'motor') {
+                        if (Math.abs(iLoad) > 0.015) {
+                            totalLoadCurrent += Math.abs(iLoad);
+                            totalLoadPower += b.comp.power;
+                        }
                     }
 
                     if (b.comp.type === 'bulb') {
@@ -902,29 +1065,45 @@
                 }
             });
 
-            wires.forEach(w => {
-                w.current = 0;
-            });
-            computeWireCurrents(wires, directContacts, branches, keyOf);
-
+            const hasShortCircuit = shortedBatteries.length > 0;
             let statusLabel = '斷路';
             if (hasShortCircuit) {
                 statusLabel = '短路過熱！';
-            } else if (totalLoadCurrent > 0.03) {
-                statusLabel = activeBatteries > 1 ? '通路 (多電池)' : '通路運作中';
+            } else if (totalLoadCurrent > 0.02) {
+                statusLabel = activeBatteries.length > 1 ? '通路 (多電池)' : '通路運作中';
             }
 
-            let maxLoadV = 0;
-            components.forEach(c => {
-                if ((c.type === 'bulb' || c.type === 'motor') && c.voltage > maxLoadV) {
-                    maxLoadV = c.voltage;
-                }
-            });
-            const showV = maxLoadV > 0.05 ? maxLoadV : (hasShortCircuit ? 1.5 : 0);
-            const showI = totalLoadCurrent > 0.02 ? totalLoadCurrent : (hasShortCircuit ? 7.5 : 0);
-            const showR = showI > 0.02 ? (showV / showI) : 0;
+            let showV = 0;
+            let showI = 0;
+            let showR = 0;
 
-            const isCircuitActive = !hasShortCircuit && totalLoadCurrent > 0.03;
+            if (hasShortCircuit) {
+                const sb = shortedBatteries[0];
+                showV = sb.emf;
+                showI = Math.abs(sb.iOut);
+                showR = showI > 0.01 ? showV / showI : sb.r;
+            } else if (activeBatteries.length === 1 && totalLoadCurrent > 0.02) {
+                const bat = activeBatteries[0];
+                showV = bat.comp.voltage;
+                showI = Math.abs(bat.iOut);
+                showR = showI > 0.01 ? showV / showI : 0;
+            } else if (activeBatteries.length > 1 && totalLoadCurrent > 0.02) {
+                const i0 = activeBatteries[0].iOut;
+                const isSeriesLike = activeBatteries.every(ab => Math.abs(ab.iOut - i0) < 0.05);
+                if (isSeriesLike) {
+                    showI = Math.abs(i0);
+                    showV = activeBatteries.reduce((sum, ab) => sum + ab.comp.voltage, 0);
+                    showR = showI > 0.01 ? showV / showI : 0;
+                } else {
+                    showV = Math.max(...activeBatteries.map(ab => ab.comp.voltage));
+                    showI = showV > 0.01 && totalLoadPower > 0.01
+                        ? totalLoadPower / showV
+                        : activeBatteries.reduce((sum, ab) => sum + Math.max(0, ab.iOut), 0);
+                    showR = showI > 0.01 ? showV / showI : 0;
+                }
+            }
+
+            const isCircuitActive = !hasShortCircuit && totalLoadCurrent > 0.02;
             if (isCircuitActive !== prevCircuitActive) {
                 if (isCircuitActive) {
                     SoundFX.playCircuitClosed();
@@ -975,86 +1154,6 @@
             return x;
         }
 
-        // 利用基爾霍夫電流定律 (KCL) 精確計算每條電線上的真實電流
-        function computeWireCurrents(wireList, contactList, branches, keyOf) {
-            const adj = new Map();
-            const addAdj = (u, v, edgeObj, sign) => {
-                if (!adj.has(u)) adj.set(u, []);
-                adj.get(u).push({ to: v, edge: edgeObj, sign });
-            };
-
-            wireList.forEach(w => {
-                const u = keyOf(w.from.compId, w.from.termIndex);
-                const v = keyOf(w.to.compId, w.to.termIndex);
-                addAdj(u, v, w, 1);
-                addAdj(v, u, w, -1);
-            });
-
-            contactList.forEach(dc => {
-                const u = keyOf(dc.from.compId, dc.from.termIndex);
-                const v = keyOf(dc.to.compId, dc.to.termIndex);
-                addAdj(u, v, dc, 1);
-                addAdj(v, u, dc, -1);
-            });
-
-            const netInjection = new Map();
-            branches.forEach(b => {
-                const kNeg = keyOf(b.comp.id, 0);
-                const kPos = keyOf(b.comp.id, 1);
-                let iFromNegToPos = 0;
-                if (b.comp.type === 'battery') {
-                    iFromNegToPos = b.comp.current;
-                } else {
-                    iFromNegToPos = -b.comp.current;
-                }
-                netInjection.set(kPos, (netInjection.get(kPos) || 0) + iFromNegToPos);
-                netInjection.set(kNeg, (netInjection.get(kNeg) || 0) - iFromNegToPos);
-            });
-
-            const visited = new Set();
-            for (const startNode of adj.keys()) {
-                if (visited.has(startNode)) continue;
-
-                const compNodes = [];
-                const queue = [startNode];
-                visited.add(startNode);
-
-                while (queue.length > 0) {
-                    const curr = queue.shift();
-                    compNodes.push(curr);
-                    const neighbors = adj.get(curr) || [];
-                    for (const nb of neighbors) {
-                        if (!visited.has(nb.to)) {
-                            visited.add(nb.to);
-                            queue.push(nb.to);
-                        }
-                    }
-                }
-
-                const hasActiveInjection = compNodes.some(n => Math.abs(netInjection.get(n) || 0) > 1e-4);
-                if (!hasActiveInjection) continue;
-
-                const treeVisited = new Set();
-                function dfsFlow(u) {
-                    treeVisited.add(u);
-                    let flowNeededFromParent = netInjection.get(u) || 0;
-                    const neighbors = adj.get(u) || [];
-                    for (const nb of neighbors) {
-                        if (!treeVisited.has(nb.to)) {
-                            const childFlow = dfsFlow(nb.to);
-                            if ('current' in nb.edge) {
-                                // 負號確保電流從電池正極(+)流向負極(-)
-                                nb.edge.current = -nb.sign * childFlow;
-                            }
-                            flowNeededFromParent += childFlow;
-                        }
-                    }
-                    return flowNeededFromParent;
-                }
-
-                dfsFlow(compNodes[0]);
-            }
-        }
 
         function updatePhysicsUI(v, i, r, statusText, isShort = false) {
             const tag = document.getElementById('statusBadge');
@@ -1065,13 +1164,26 @@
             const calc = document.getElementById('formulaCalc');
 
             badgeText.textContent = statusText;
-            const p = v * i;
-            calc.textContent = r > 0.01
-                ? `I = ${v.toFixed(2)}V ÷ ${r.toFixed(1)}Ω = ${i.toFixed(2)}A (${p.toFixed(2)}W)`
-                : `I = 0.00V ÷ 3.0Ω = 0.00A (0.00W)`;
-
-            const activeBulb = components.find(c => c.type === 'bulb' && !c.burned && c.brightness > 0.02);
-            const activeMotor = components.find(c => c.type === 'motor' && Math.abs(c.rpm) > 20);
+            const selectedComp = selectedCompId ? components.find(c => c.id === selectedCompId) : null;
+            if (selectedComp && (selectedComp.type === 'bulb' || selectedComp.type === 'motor') && !selectedComp.burned) {
+                const cR = selectedComp.type === 'bulb' ? BULB_R : MOTOR_R;
+                const cV = selectedComp.voltage || 0;
+                const cI = Math.abs(selectedComp.current || 0);
+                const cP = selectedComp.power || (cV * cI);
+                const label = selectedComp.type === 'bulb' ? '所選燈泡' : '所選馬達';
+                calc.textContent = `${label}：I = ${cV.toFixed(2)}V ÷ ${cR.toFixed(1)}Ω = ${cI.toFixed(2)}A (${cP.toFixed(2)}W)`;
+            } else {
+                const p = v * i;
+                calc.textContent = r > 0.01
+                    ? `I = ${v.toFixed(2)}V ÷ ${r.toFixed(1)}Ω = ${i.toFixed(2)}A (${p.toFixed(2)}W)`
+                    : `I = 0.00V ÷ 3.0Ω = 0.00A (0.00W)`;
+            }
+            const activeBulb = (selectedComp && selectedComp.type === 'bulb' && !selectedComp.burned && selectedComp.brightness > 0.01)
+                ? selectedComp
+                : components.find(c => c.type === 'bulb' && !c.burned && c.brightness > 0.01);
+            const activeMotor = (selectedComp && selectedComp.type === 'motor' && Math.abs(selectedComp.rpm) > 20)
+                ? selectedComp
+                : components.find(c => c.type === 'motor' && Math.abs(c.rpm) > 20);
             const padCls = isStatusExpanded ? 'px-3.5 py-1.5' : 'p-2.5';
 
             if (isShort) {
@@ -1080,12 +1192,15 @@
                 headline.textContent = '警告：電池發生短路！';
                 headline.className = 'font-bold text-rose-400 text-sm mb-0.5';
                 subline.textContent = '電流過大導致電池急速發燙耗電';
-            } else if (i > 0.03) {
+            } else if (i > 0.02) {
                 tag.className = `tool-btn ${padCls} rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-500/70 flex items-center justify-center gap-2 cursor-pointer`;
                 badgeDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shrink-0';
                 headline.textContent = '成功形成通路';
                 headline.className = 'font-bold text-amber-400 text-sm mb-0.5';
-                if (activeBulb) {
+                if (selectedComp && selectedComp.type === 'motor' && Math.abs(selectedComp.rpm) > 20) {
+                    const dir = selectedComp.direction > 0 ? '順時針' : '逆時針';
+                    subline.textContent = `馬達${dir}運轉：${Math.round(Math.abs(selectedComp.rpm))} RPM`;
+                } else if (activeBulb) {
                     subline.textContent = `燈泡發亮比例：${Math.round(activeBulb.brightness * 100)}%`;
                 } else if (activeMotor) {
                     const dir = activeMotor.direction > 0 ? '順時針' : '逆時針';
@@ -1111,6 +1226,7 @@
             components.forEach(c => {
                 if (c.type === 'battery') {
                     const outI = Math.max(0, c.current);
+                    const absI = Math.abs(c.current);
                     if (outI > 0.05 && c.charge > 0) {
                         const prevCharge = c.charge;
                         const drainRate = c.isShorted ? 12.0 : (outI * 1.15);
@@ -1118,8 +1234,10 @@
                         if (prevCharge > 0 && c.charge === 0) {
                             SoundFX.playBatteryEmpty();
                         }
+                    }
 
-                        const targetTemp = c.isShorted ? 96 : Math.min(65, 25 + outI * 12);
+                    if (absI > 0.05 && (c.charge > 0 || c.current < -0.05)) {
+                        const targetTemp = c.isShorted ? 96 : Math.min(75, 25 + absI * 12);
                         c.temp += (targetTemp - c.temp) * dt * (c.isShorted ? 0.65 : 0.25);
 
                         if (c.isShorted && Math.random() < 0.45) {
@@ -1564,7 +1682,7 @@
             ctx.font = `bold ${Math.round(12 * fontScale)}px "JetBrains Mono", sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillStyle = c.temp > 40 ? '#fca5a5' : '#e2e8f0';
-            const displayV = c.voltage > 0.02 ? c.voltage : getBatteryEmf(c.charge);
+            const displayV = (c.isShorted || c.voltage > 0.02 || Math.abs(c.current) > 0.02) ? c.voltage : getBatteryEmf(c.charge);
             const displayI = Math.abs(c.current);
             const tempTag = c.temp > 35 ? ` | ${Math.round(c.temp)}°C` : '';
             ctx.fillText(`${displayV.toFixed(2)}V  |  ${displayI.toFixed(2)}A${tempTag}`, c.x, c.y + 66);
@@ -1855,6 +1973,9 @@
                     const lowVNote = (c.voltage > 0.05 && c.voltage < MOTOR_MIN_V) ? ` (${c.voltage.toFixed(2)}V 電壓不足)` : '';
                     ctx.fillText(`${c.hasFan ? '風扇馬達' : '小馬達'}${lowVNote || ' (停止)'}${tempStr}`, c.x, c.y + 66);
                 }
+                ctx.font = `bold ${Math.round(11 * fontScale)}px "JetBrains Mono", sans-serif`;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(`${c.voltage.toFixed(2)}V | ${Math.abs(c.current).toFixed(2)}A | ${c.power.toFixed(2)}W`, c.x, c.y + 82);
             }
             ctx.restore();
         }
@@ -1892,7 +2013,6 @@
 
             const knots = c.knots || 0;
             const liftRatio = Math.min(1, knots / 15);
-            const droopAngle = (1 - Math.pow(liftRatio, 0.85)) * 1.42;
 
             const localWind = rotatePoint(c.windDirX ?? 1, c.windDirY ?? 0, -c.rotation);
             const isFacingLeft = localWind.x < 0;
@@ -1903,37 +2023,58 @@
             if (isFacingLeft) {
                 ctx.scale(-1, 1);
             }
-            ctx.rotate(droopAngle + windPitch);
 
             const segments = 5;
             const totalLen = 84;
+            const segLen = totalLen / segments;
+
+            let px = 0;
+            let py = 0;
+            let prevAngle = 0;
 
             for (let s = 0; s < segments; s++) {
                 const t0 = s / segments;
                 const t1 = (s + 1) / segments;
-                const x0 = t0 * totalLen;
-                const x1 = t1 * totalLen;
 
-                const amp = (0.8 + liftRatio * 4.5) * t1;
-                const wave0 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t0 * 3.5) * amp * (t0 / t1) : 0;
-                const wave1 = liftRatio > 0.05 ? Math.sin(c.wavePhase - t1 * 3.5) * amp : 0;
+                // 機場測風袋標準：每 1 節代表 3 節風速，共 5 節 (15 節風速完全平舉)
+                const segLift = Math.max(0, Math.min(1, (knots - s * 3) / 3));
+                const maxDroop = s === 0 ? 1.12 : 1.42;
+                const baseDroop = (1 - Math.pow(segLift, 0.72)) * maxDroop;
+                const flutter = liftRatio > 0.04
+                    ? Math.sin(c.wavePhase - s * 1.1) * (0.04 + 0.08 * segLift) * liftRatio
+                    : 0;
+                const segAngle = baseDroop + windPitch * segLift + flutter;
 
-                const inflate = 0.72 + liftRatio * 0.28;
-                const halfH0 = (10 * (1 - t0 * 0.55)) * inflate;
-                const halfH1 = (10 * (1 - t1 * 0.55)) * inflate;
+                const nx = px + Math.cos(segAngle) * segLen;
+                const ny = py + Math.sin(segAngle) * segLen;
+
+                const inflate0 = 0.65 + 0.35 * (s === 0 ? Math.max(0.4, segLift) : Math.max(segLift, Math.max(0, Math.min(1, (knots - (s - 1) * 3) / 3))));
+                const inflate1 = 0.65 + 0.35 * segLift;
+                const halfH0 = (10 * (1 - t0 * 0.55)) * inflate0;
+                const halfH1 = (10 * (1 - t1 * 0.55)) * inflate1;
+
+                const angle0 = s === 0 ? segAngle * 0.5 : (prevAngle + segAngle) * 0.5;
+                const norm0X = -Math.sin(angle0);
+                const norm0Y = Math.cos(angle0);
+                const norm1X = -Math.sin(segAngle);
+                const norm1Y = Math.cos(segAngle);
 
                 ctx.fillStyle = s % 2 === 0 ? '#ef4444' : '#f8fafc';
                 ctx.beginPath();
-                ctx.moveTo(x0, -halfH0 + wave0);
-                ctx.lineTo(x1, -halfH1 + wave1);
-                ctx.lineTo(x1, halfH1 + wave1);
-                ctx.lineTo(x0, halfH0 + wave0);
+                ctx.moveTo(px - norm0X * halfH0, py - norm0Y * halfH0);
+                ctx.lineTo(nx - norm1X * halfH1, ny - norm1Y * halfH1);
+                ctx.lineTo(nx + norm1X * halfH1, ny + norm1Y * halfH1);
+                ctx.lineTo(px + norm0X * halfH0, py + norm0Y * halfH0);
                 ctx.closePath();
                 ctx.fill();
 
                 ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
                 ctx.lineWidth = 1;
                 ctx.stroke();
+
+                px = nx;
+                py = ny;
+                prevAngle = segAngle;
             }
 
             // 測風袋入口金屬支撐環
@@ -2243,7 +2384,7 @@
             if (isPreview) ctx.setLineDash([8, 6]);
             ctx.stroke();
 
-            if (!isPreview && Math.abs(current) > 0.03) {
+            if (!isPreview && Math.abs(current) > 0.01) {
                 const speed = Math.min(4.5, Math.abs(current) * 1.4);
                 const dir = current >= 0 ? 1 : -1;
                 const phase = ((flowOffset * speed * dir) % 24 + 24) % 24;
@@ -2605,7 +2746,7 @@
         });
 
         document.getElementById('fontUpBtn').addEventListener('click', () => {
-            fontScale = Math.min(1.6, Math.round((fontScale + 0.1) * 10) / 10);
+            fontScale = Math.min(1.8, Math.round((fontScale + 0.1) * 10) / 10);
             applyFontScale();
         });
 
@@ -2631,6 +2772,42 @@
             e.stopPropagation();
             expandPanelBtn.classList.add('hidden');
             physicsPanelExpanded.classList.remove('hidden');
+        });
+
+        // 左上角物理公式一覽視窗控制與學習階段篩選
+        const formulaModal = document.getElementById('formulaModal');
+        const formulaBtn = document.getElementById('formulaBtn');
+        const closeFormulaModalBtn = document.getElementById('closeFormulaModalBtn');
+        const stageTabs = document.querySelectorAll('.stage-tab');
+        const formulaSections = document.querySelectorAll('.formula-stage-section');
+
+        formulaBtn.addEventListener('click', () => {
+            formulaModal.classList.remove('hidden');
+        });
+        closeFormulaModalBtn.addEventListener('click', () => {
+            formulaModal.classList.add('hidden');
+        });
+        formulaModal.addEventListener('click', e => {
+            if (e.target === formulaModal) formulaModal.classList.add('hidden');
+        });
+
+        stageTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.stageFilter;
+                stageTabs.forEach(t => {
+                    const active = t === tab;
+                    t.classList.toggle('bg-amber-500', active);
+                    t.classList.toggle('text-slate-950', active);
+                    t.classList.toggle('bg-slate-800', !active);
+                    if (t.dataset.stageFilter === 'elementary') t.classList.toggle('text-emerald-300', !active);
+                    if (t.dataset.stageFilter === 'junior') t.classList.toggle('text-sky-300', !active);
+                    if (t.dataset.stageFilter === 'senior') t.classList.toggle('text-purple-300', !active);
+                    if (t.dataset.stageFilter === 'all') t.classList.toggle('text-slate-200', !active);
+                });
+                formulaSections.forEach(sec => {
+                    sec.classList.toggle('hidden', target !== 'all' && sec.dataset.stage !== target);
+                });
+            });
         });
 
         // 拍照截圖功能：將目前實驗桌面上所有器材、電線、數值與狀態列匯出為 PNG 圖片
@@ -2842,6 +3019,7 @@
 
         // 啟動預設基礎通路
         window.onload = () => {
+            applyFontScale();
             loadPreset('basic');
             requestAnimationFrame(renderLoop);
         };
