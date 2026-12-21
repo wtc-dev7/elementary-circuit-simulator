@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Series & Parallel Circuit Physics Lab</title>
+    <title>電路與串並聯模擬實驗(BD-Lab)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap');
@@ -60,11 +60,11 @@
     <header class="z-20 flex items-center justify-between px-3 py-2.5 bg-[#131722] text-slate-100 border-b border-slate-800/90 shadow-lg">
         <!-- 左上角：通路狀態膠囊 + 物理公式按鈕 -->
         <div class="flex items-center gap-2">
-            <button id="statusBadge" type="button" title="點擊顯示或隱藏通路狀態文字" class="tool-btn p-2.5 rounded-full bg-[#0f2922] text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-600/60 flex items-center justify-center gap-2 cursor-pointer">
+            <button id="statusBadge" type="button" title="點擊顯示或隱藏通路狀態文字" class="tool-btn p-2.5 rounded-full bg-[#0f2922] text-emerald-300 text-sm sm:text-base font-bold border border-emerald-600/60 flex items-center justify-center gap-2 cursor-pointer">
                 <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
                 <span id="statusText" class="hidden whitespace-nowrap">通路</span>
             </button>
-            <button id="formulaBtn" type="button" title="查看本模擬使用的所有物理公式（依學習階段分類）" class="tool-btn px-3 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-amber-500/50 text-xs sm:text-sm font-bold flex items-center gap-1.5 text-amber-300 cursor-pointer">
+            <button id="formulaBtn" type="button" title="查看本模擬使用的所有物理公式（依學習階段分類）" class="tool-btn px-3 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-amber-500/50 text-sm sm:text-base font-bold flex items-center gap-1.5 text-amber-300 cursor-pointer">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -77,13 +77,13 @@
         <div class="flex items-center gap-2">
             <!-- 示範電路下拉 -->
             <div class="relative">
-                <button id="presetBtn" class="tool-btn px-3.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-600/80 text-xs sm:text-sm font-bold flex items-center gap-2 text-slate-100">
+                <button id="presetBtn" class="tool-btn px-3.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-600/80 text-sm sm:text-base font-bold flex items-center gap-2 text-slate-100">
                     <span>示範電路</span>
                     <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M6 9l6 6 6-6"/>
                     </svg>
                 </button>
-                <div id="presetMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-[#181d2a] border border-slate-600 rounded-xl shadow-2xl py-1.5 z-50 text-xs sm:text-sm">
+                <div id="presetMenu" class="hidden absolute right-0 mt-1.5 w-60 bg-[#181d2a] border border-slate-600 rounded-xl shadow-2xl py-1.5 z-50 text-sm sm:text-base">
                     <button data-preset="basic" class="w-full text-left px-3.5 py-2 hover:bg-slate-800 font-bold text-slate-100">基礎通路 (1電池1燈)</button>
                     <button data-preset="directTouch" class="w-full text-left px-3.5 py-2 hover:bg-slate-800 font-bold text-emerald-300">免電線直接碰觸導通</button>
                     <button data-preset="motorFan" class="w-full text-left px-3.5 py-2 hover:bg-slate-800 font-bold text-sky-300">馬達風扇吹動小旗子</button>
@@ -95,7 +95,7 @@
             </div>
 
             <!-- 關燈觀察模式 (僅保留圖示) -->
-            <button id="darkModeBtn" title="切換關燈／開燈觀察模式" class="tool-btn p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold flex items-center justify-center text-white shadow-md">
+            <button id="darkModeBtn" title="切換關燈／開燈觀察模式" class="tool-btn p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm sm:text-base font-bold flex items-center justify-center text-white shadow-md">
                 <svg id="moonIcon" class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
@@ -106,18 +106,12 @@
             </button>
 
             <!-- 縮放重置按鈕 -->
-            <button id="zoomResetBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold mono text-slate-300" title="點擊恢復 100%">
+            <button id="zoomResetBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-sm font-bold mono text-slate-300" title="點擊恢復 100%">
                 100%
             </button>
 
-            <!-- 文字大小縮放按鈕 -->
-            <div class="flex items-center rounded-xl bg-[#1e2433] border border-slate-700 overflow-hidden">
-                <button id="fontDownBtn" class="tool-btn px-2 py-1.5 hover:bg-[#283044] text-xs font-bold text-slate-300 border-r border-slate-700" title="縮小文字">字-</button>
-                <button id="fontUpBtn" class="tool-btn px-2 py-1.5 hover:bg-[#283044] text-xs font-bold text-slate-200" title="放大文字">字+</button>
-            </div>
-
             <!-- 音效開關按鈕 -->
-            <button id="soundToggleBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold flex items-center gap-1 text-emerald-300" title="開啟或關閉音效">
+            <button id="soundToggleBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-sm sm:text-base font-bold flex items-center gap-1 text-emerald-300" title="開啟或關閉音效">
                 <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -132,13 +126,91 @@
             </button>
 
             <!-- 拍照截圖按鈕 -->
-            <button id="screenshotBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-xs font-bold flex items-center gap-1 text-sky-300" title="將目前實驗桌面截圖保存">
+            <button id="screenshotBtn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-sm sm:text-base font-bold flex items-center gap-1 text-sky-300" title="將目前實驗桌面截圖保存">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                     <circle cx="12" cy="13" r="4"/>
                 </svg>
                 <span class="hidden sm:inline">拍照</span>
             </button>
+
+            <!-- 設定下拉選單 -->
+            <div class="relative">
+                <button id="settingsBtn" type="button" class="tool-btn px-2.5 py-1.5 rounded-xl bg-[#1e2433] hover:bg-[#283044] border border-slate-700 text-sm sm:text-base font-bold flex items-center gap-1 text-slate-200 cursor-pointer" title="開啟實驗室設定（文字大小、電量/電流顯示、超級器材）">
+                    <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span class="hidden sm:inline">設定</span>
+                </button>
+                <div id="settingsMenu" class="hidden absolute right-0 mt-1.5 w-80 sm:w-96 bg-[#131722] border border-slate-600 rounded-2xl shadow-2xl p-3.5 z-50 text-slate-100 space-y-3 max-h-[80vh] overflow-y-auto" style="touch-action: pan-y;">
+                    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+                        <span class="text-amber-300 font-black text-base">實驗室設定</span>
+                        <span class="text-xs text-slate-400">即時套用</span>
+                    </div>
+
+                    <!-- 文字大小調整 -->
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70">
+                        <div>
+                            <div class="font-bold text-sm text-slate-100">文字與按鈕大小</div>
+                            <div class="text-xs text-slate-400">同步縮放全部介面與數據</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="fontDownBtn" type="button" class="tool-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-slate-200 cursor-pointer" title="縮小文字">字-</button>
+                            <span id="fontScaleLabel" class="mono text-sm font-bold text-amber-300 w-12 text-center">135%</span>
+                            <button id="fontUpBtn" type="button" class="tool-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-slate-100 cursor-pointer" title="放大文字">字+</button>
+                        </div>
+                    </div>
+
+                    <!-- 開關清單 -->
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70 cursor-pointer hover:border-slate-500/80">
+                            <div>
+                                <div class="font-bold text-sm text-slate-100">顯示電池電量</div>
+                                <div class="text-xs text-slate-400">顯示電量進度條與百分比</div>
+                            </div>
+                            <input id="toggleShowBatteryCharge" type="checkbox" checked class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+
+                        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70 cursor-pointer hover:border-slate-500/80">
+                            <div>
+                                <div class="font-bold text-sm text-slate-100">顯示電流流動</div>
+                                <div class="text-xs text-slate-400">導線顯示黃色電流流動動畫</div>
+                            </div>
+                            <input id="toggleShowCurrentFlow" type="checkbox" checked class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+
+                        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70 cursor-pointer hover:border-slate-500/80">
+                            <div>
+                                <div class="font-bold text-sm text-amber-300">無限電池電量</div>
+                                <div class="text-xs text-slate-400">電池不耗電，持續穩定供電</div>
+                            </div>
+                            <input id="toggleInfiniteBattery" type="checkbox" class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-amber-500 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+
+                        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70 cursor-pointer hover:border-slate-500/80">
+                            <div>
+                                <div class="font-bold text-sm text-yellow-300">超級電燈</div>
+                                <div class="text-xs text-slate-400">不會燒毀，照亮範圍隨電壓電流擴大</div>
+                            </div>
+                            <input id="toggleSuperBulb" type="checkbox" class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-yellow-500 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+
+                        <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0f1420] border border-slate-700/70 cursor-pointer hover:border-slate-500/80">
+                            <div>
+                                <div class="font-bold text-sm text-sky-300">超級馬達</div>
+                                <div class="text-xs text-slate-400">不會燒毀，轉速與風速風力風量隨電流增強</div>
+                            </div>
+                            <input id="toggleSuperMotor" type="checkbox" class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-sky-500 transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -166,7 +238,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
                     <span>若瀏覽器未自動下載，請點右側按鈕或長按圖片儲存</span>
-                    <a id="screenshotDownloadLink" download="TC-Lab-電路實驗.png" class="tool-btn shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
+                    <a id="screenshotDownloadLink" download="BD-Lab-電路實驗.png" class="tool-btn shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
                         下載圖片
                     </a>
                 </div>
@@ -291,32 +363,32 @@
         </div>
 
         <!-- 左下角浮水印 -->
-        <div class="pointer-events-none absolute bottom-3 left-3 px-3.5 py-2 rounded-xl bg-[#131722]/75 text-slate-300 border border-slate-700/60 backdrop-blur-sm select-none">
-            <div class="font-black text-sm tracking-wide text-slate-200 leading-tight">TC-Lab</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">本互動模擬由AI輔助生成，引用或改作請註明出處</div>
+        <div class="pointer-events-none absolute bottom-3 left-3 px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#fef3c7] via-[#fde68a] to-[#fcd34d] border border-[#d97706] shadow-md select-none">
+            <div class="font-black text-base tracking-wide text-[#92400e] leading-tight">BD-Lab+</div>
+            <div class="text-xs font-medium text-[#78350f] mt-0.5">本互動模擬由AI輔助生成，引用或改作請註明出處</div>
         </div>
 
         <!-- 右下角即時物理公式與數據卡片 (可往右下角收合) -->
         <div id="physicsPanel" class="absolute bottom-3 right-3 flex flex-col items-end z-10">
             <!-- 展開狀態面板 -->
-            <div id="physicsPanelExpanded" class="w-64 sm:w-72 p-3.5 rounded-2xl bg-[#131722]/92 text-slate-100 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs transition-all duration-200 origin-bottom-right">
+            <div id="physicsPanelExpanded" class="w-72 sm:w-80 p-3.5 rounded-2xl bg-[#131722]/92 text-slate-100 border border-slate-700/80 shadow-2xl backdrop-blur-md text-sm transition-all duration-200 origin-bottom-right">
                 <div class="flex items-start justify-between gap-2 mb-0.5">
-                    <div id="panelHeadline" class="font-bold text-amber-400 text-sm">等待連接電路</div>
+                    <div id="panelHeadline" class="font-bold text-amber-400 text-base">等待連接電路</div>
                     <button id="collapsePanelBtn" class="tool-btn shrink-0 p-1 -mr-1 -mt-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-600/70" title="收合資訊面板">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path d="M6 9l6 6 6-6"/>
                         </svg>
                     </button>
                 </div>
-                <div id="panelSubline" class="text-slate-300 text-xs mb-2.5">請連接電池與負載形成通路</div>
-                <div class="border-t border-slate-700/70 pt-2 mono text-[11px] space-y-1">
+                <div id="panelSubline" class="text-slate-300 text-sm mb-2.5">請連接電池與負載形成通路</div>
+                <div class="border-t border-slate-700/70 pt-2 mono text-xs space-y-1">
                     <div class="text-amber-300 font-bold">I = V ÷ R  |  P = V × I</div>
                     <div id="formulaCalc" class="text-slate-200">I = 0.00V ÷ 3.0Ω = 0.00A (0.00W)</div>
                 </div>
             </div>
 
             <!-- 收合狀態按鈕 (貼齊右下角) -->
-            <button id="expandPanelBtn" class="hidden tool-btn px-3 py-2 rounded-2xl bg-[#131722]/92 hover:bg-[#1e2433] text-amber-300 border border-slate-700/80 shadow-2xl backdrop-blur-md text-xs font-bold flex items-center gap-1.5" title="展開物理數據面板">
+            <button id="expandPanelBtn" class="hidden tool-btn px-3.5 py-2 rounded-2xl bg-[#131722]/92 hover:bg-[#1e2433] text-amber-300 border border-slate-700/80 shadow-2xl backdrop-blur-md text-sm font-bold flex items-center gap-1.5" title="展開物理數據面板">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <path d="M18 15l-6-6-6 6"/>
                 </svg>
@@ -330,7 +402,7 @@
         <div class="max-w-5xl mx-auto flex items-center justify-between sm:justify-center gap-2 overflow-x-auto no-scrollbar">
             
             <!-- 電池 -->
-            <button onclick="addComponent('battery')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-amber-400 text-xs sm:text-sm font-bold">
+            <button onclick="addComponent('battery')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-amber-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <rect x="2" y="7" width="18" height="10" rx="2"/>
                     <path d="M22 10v4M14 12h3M15.5 10.5v3"/>
@@ -339,7 +411,7 @@
             </button>
 
             <!-- 燈泡 -->
-            <button onclick="addComponent('bulb')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-yellow-400 text-xs sm:text-sm font-bold">
+            <button onclick="addComponent('bulb')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-yellow-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="12" cy="10" r="6"/>
                     <path d="M9 19h6"/>
@@ -348,7 +420,7 @@
             </button>
 
             <!-- 小馬達 -->
-            <button onclick="addComponent('motor')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-sky-400 text-xs sm:text-sm font-bold">
+            <button onclick="addComponent('motor')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-sky-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="12" cy="12" r="7"/>
                     <path d="M12 5v4M12 15v4M5 12h4M15 12h4"/>
@@ -357,7 +429,7 @@
             </button>
 
             <!-- 小旗子 -->
-            <button onclick="addComponent('flag')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-rose-400 text-xs sm:text-sm font-bold">
+            <button onclick="addComponent('flag')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-rose-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M5 3v18M5 4h12l-2 4 2 4H5"/>
                 </svg>
@@ -365,7 +437,7 @@
             </button>
 
             <!-- 簡易開關 -->
-            <button onclick="addComponent('paperSwitch')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-emerald-400 text-xs sm:text-sm font-bold">
+            <button onclick="addComponent('paperSwitch')" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-emerald-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                     <circle cx="5" cy="16" r="2"/>
                     <circle cx="19" cy="16" r="2"/>
@@ -375,7 +447,7 @@
             </button>
 
             <!-- 導體與材料 -->
-            <button id="materialMenuBtn" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-purple-400 text-xs sm:text-sm font-bold">
+            <button id="materialMenuBtn" class="tool-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#1c2130] hover:bg-[#252c3f] border border-slate-700 text-purple-400 text-sm sm:text-base font-bold">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <rect x="4" y="8" width="16" height="8" rx="3"/>
                 </svg>
@@ -383,7 +455,7 @@
             </button>
 
             <!-- 充電與修復 (還原圖片亮綠色圓角按鈕) -->
-            <button onclick="rechargeAndRepairAll()" class="tool-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold shadow-md">
+            <button onclick="rechargeAndRepairAll()" class="tool-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm sm:text-base font-bold shadow-md">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                     <path d="M3 3v5h5"/>
@@ -392,7 +464,7 @@
             </button>
 
             <!-- 全部清空 (還原圖片亮紅色圓角垃圾桶按鈕) -->
-            <button id="clearBtn" class="tool-btn shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold shadow-md" title="刪除全部器材與電線">
+            <button id="clearBtn" class="tool-btn shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-sm sm:text-base font-bold shadow-md" title="刪除全部器材與電線">
                 <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                     <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
                 </svg>
@@ -404,33 +476,33 @@
     <!-- 材料選擇浮動抽屜 -->
     <div id="materialDrawer" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-40 bg-stone-900/95 backdrop-blur-md border border-stone-600 rounded-2xl p-3 shadow-2xl w-[92%] max-w-md">
         <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-bold text-stone-300">選擇測試物品 (良導體 / 不良導體)</span>
-            <button onclick="toggleMaterialDrawer(false)" class="text-stone-400 hover:text-white text-xs font-bold px-2 py-0.5">關閉</button>
+            <span class="text-sm font-bold text-stone-300">選擇測試物品 (良導體 / 不良導體)</span>
+            <button onclick="toggleMaterialDrawer(false)" class="text-stone-400 hover:text-white text-sm font-bold px-2 py-0.5">關閉</button>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+        <div class="grid grid-cols-3 gap-2 text-sm font-bold">
             <button onclick="addMaterial('paperclip')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-slate-200 border border-slate-500/50 flex flex-col items-center gap-1">
                 <span>迴紋針</span>
-                <span class="text-[10px] text-slate-400">金屬絲</span>
+                <span class="text-xs text-slate-400">金屬絲</span>
             </button>
             <button onclick="addMaterial('foil')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-slate-200 border border-slate-500/50 flex flex-col items-center gap-1">
                 <span>鋁箔紙</span>
-                <span class="text-[10px] text-slate-400">金屬箔</span>
+                <span class="text-xs text-slate-400">金屬箔</span>
             </button>
             <button onclick="addMaterial('binderClip')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-slate-200 border border-slate-500/50 flex flex-col items-center gap-1">
                 <span>長尾夾</span>
-                <span class="text-[10px] text-slate-400">鋼片</span>
+                <span class="text-xs text-slate-400">鋼片</span>
             </button>
             <button onclick="addMaterial('wood')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 border border-amber-700/50 flex flex-col items-center gap-1">
                 <span>木頭塊</span>
-                <span class="text-[10px] text-amber-400/80">木質</span>
+                <span class="text-xs text-amber-400/80">木質</span>
             </button>
             <button onclick="addMaterial('eraser')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-sky-200 border border-sky-700/50 flex flex-col items-center gap-1">
                 <span>橡皮擦</span>
-                <span class="text-[10px] text-sky-400/80">橡膠</span>
+                <span class="text-xs text-sky-400/80">橡膠</span>
             </button>
             <button onclick="addMaterial('paper')" class="tool-btn p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-500/50 flex flex-col items-center gap-1">
                 <span>紙片</span>
-                <span class="text-[10px] text-stone-400">紙張</span>
+                <span class="text-xs text-stone-400">紙張</span>
             </button>
         </div>
     </div>
@@ -455,7 +527,12 @@
         let isDarkMode = false;
         let isStatusExpanded = false;
         let isSoundEnabled = true;
-        let fontScale = 1.25;
+        let fontScale = 1.35;
+        let showBatteryCharge = true;
+        let showCurrentFlow = true;
+        let infiniteBattery = false;
+        let superBulb = false;
+        let superMotor = false;
         let components = [];
         let wires = [];
         let directContacts = [];
@@ -628,15 +705,23 @@
             paper: { name: '紙片', conductive: false }
         };
 
-        // 初始化畫布尺寸
+        // 初始化畫布尺寸（使用 ResizeObserver 防止 Tailwind/字型非同步載入導致畫布變形）
         function resizeCanvas() {
             const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
+            const targetW = Math.round(rect.width * dpr);
+            const targetH = Math.round(rect.height * dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+        }
         resizeCanvas();
 
         // 座標轉換：螢幕 <-> 世界
@@ -1227,7 +1312,7 @@
                 if (c.type === 'battery') {
                     const outI = Math.max(0, c.current);
                     const absI = Math.abs(c.current);
-                    if (outI > 0.05 && c.charge > 0) {
+                    if (!infiniteBattery && outI > 0.05 && c.charge > 0) {
                         const prevCharge = c.charge;
                         const drainRate = c.isShorted ? 12.0 : (outI * 1.15);
                         c.charge = Math.max(0, c.charge - drainRate * dt);
@@ -1249,7 +1334,7 @@
                 }
 
                 if (c.type === 'bulb' && !c.burned) {
-                    if (c.voltage > BULB_MAX_V) {
+                    if (!superBulb && c.voltage > BULB_MAX_V) {
                         c.burned = true;
                         c.brightness = 0;
                         for (let k = 0; k < 5; k++) {
@@ -1271,8 +1356,8 @@
                     const absI = Math.abs(c.current);
                     const hasEnoughVoltage = c.voltage >= MOTOR_MIN_V;
                     if (!c.burned && absI > 0.04 && hasEnoughVoltage) {
-                        const isOverload = c.voltage > MOTOR_MAX_V || absI > MOTOR_MAX_I;
-                        const targetTemp = isOverload ? 115 : (25 + (absI * absI) * 12);
+                        const isOverload = !superMotor && (c.voltage > MOTOR_MAX_V || absI > MOTOR_MAX_I);
+                        const targetTemp = superMotor ? Math.min(60, 25 + absI * 8) : (isOverload ? 115 : (25 + (absI * absI) * 12));
                         const heatSpeed = isOverload ? 0.36 : 0.10;
                         c.temp += (targetTemp - c.temp) * dt * heatSpeed;
 
@@ -1280,7 +1365,7 @@
                             spawnSpark(c.x - 10 + (Math.random() - 0.5) * 30, c.y + (Math.random() - 0.5) * 20, '#fb923c');
                         }
 
-                        if (c.temp >= 95) {
+                        if (!superMotor && c.temp >= 95) {
                             c.burned = true;
                             c.temp = 98;
                             SoundFX.playMotorBurnout();
@@ -1296,20 +1381,28 @@
                             c.direction = c.rpm > 15 ? 1 : (c.rpm < -15 ? -1 : 0);
                             c.angle += (c.rpm / 60) * Math.PI * 2 * dt;
 
-                            if (c.hasFan && Math.abs(c.rpm) > 60 && Math.random() < Math.min(0.85, Math.abs(c.rpm) / 500)) {
+                            if (c.hasFan && Math.abs(c.rpm) > 60) {
+                                const absRpm = Math.abs(c.rpm);
+                                const spawnQuota = Math.min(4.0, absRpm / 380);
+                                const count = Math.floor(spawnQuota) + (Math.random() < (spawnQuota % 1) ? 1 : 0);
                                 const blowDir = c.rpm >= 0 ? 1 : -1;
-                                const spawnOffset = rotatePoint(blowDir * 78, (Math.random() - 0.5) * 44, c.rotation);
-                                const windVec = rotatePoint(blowDir * (140 + Math.abs(c.rpm) * 0.25), 0, c.rotation);
-                                particles.push({
-                                    type: 'wind',
-                                    x: c.x + spawnOffset.x,
-                                    y: c.y + spawnOffset.y,
-                                    vx: windVec.x,
-                                    vy: windVec.y,
-                                    life: 0.45 + Math.random() * 0.25,
-                                    maxLife: 0.7,
-                                    len: 14 + Math.min(24, Math.abs(c.rpm) * 0.025)
-                                });
+                                const windSpeed = 140 + absRpm * 0.35;
+                                const windLife = 0.42 + Math.min(0.85, absRpm / 1600);
+                                const windLen = 14 + Math.min(54, absRpm * 0.032);
+                                for (let p = 0; p < count; p++) {
+                                    const spawnOffset = rotatePoint(blowDir * 78, (Math.random() - 0.5) * (44 + Math.min(28, absRpm * 0.015)), c.rotation);
+                                    const windVec = rotatePoint(blowDir * windSpeed, (Math.random() - 0.5) * Math.min(40, absRpm * 0.02), c.rotation);
+                                    particles.push({
+                                        type: 'wind',
+                                        x: c.x + spawnOffset.x,
+                                        y: c.y + spawnOffset.y,
+                                        vx: windVec.x,
+                                        vy: windVec.y,
+                                        life: windLife + Math.random() * 0.22,
+                                        maxLife: windLife + 0.22,
+                                        len: windLen
+                                    });
+                                }
                             }
                         }
                     } else {
@@ -1338,16 +1431,18 @@
                 let sumVy = 0;
 
                 motorsWithFans.forEach(m => {
+                    const absRpm = Math.abs(m.rpm);
                     const blowDir = m.rpm >= 0 ? 1 : -1;
                     const blowVec = rotatePoint(blowDir, 0, m.rotation);
                     const toFlagX = flag.x - m.x;
                     const toFlagY = flag.y - m.y;
                     const dist = Math.hypot(toFlagX, toFlagY) || 1;
                     const dot = (toFlagX / dist) * blowVec.x + (toFlagY / dist) * blowVec.y;
+                    const maxWindDist = 420 + Math.min(540, absRpm * 0.25);
 
-                    if (dot > 0.55 && dist < 460) {
-                        const distFactor = Math.max(0, 1 - dist / 460);
-                        const speedKnots = (Math.abs(m.rpm) / 360) * 8.5 * distFactor * dot;
+                    if (dot > 0.55 && dist < maxWindDist) {
+                        const distFactor = Math.max(0, 1 - dist / maxWindDist);
+                        const speedKnots = (absRpm / 360) * 8.5 * distFactor * dot;
                         totalWind += speedKnots;
                         sumVx += blowVec.x * speedKnots;
                         sumVy += blowVec.y * speedKnots;
@@ -1438,6 +1533,16 @@
             const rect = canvas.parentElement.getBoundingClientRect();
             const w = overrideSize ? overrideSize.w : rect.width;
             const h = overrideSize ? overrideSize.h : rect.height;
+            if (!overrideSize && w > 0 && h > 0) {
+                const dpr = window.devicePixelRatio || 1;
+                const targetW = Math.round(w * dpr);
+                const targetH = Math.round(h * dpr);
+                if (canvas.width !== targetW || canvas.height !== targetH) {
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
 
             // 1. 繪製深綠色切割墊方格背景
             const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
@@ -1659,21 +1764,25 @@
             // 正極 + 號
             drawuprightText('+', 39, 0, c.rotation, '900 18px sans-serif', '#0f172a');
 
-            // 左側大塊亮綠電量方塊
+            // 左側大塊亮綠電量方塊（依 showBatteryCharge 開關決定是否顯示電量）
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.roundRect(-48, -18, 62, 36, 6);
             ctx.fill();
 
-            const pct = Math.max(0, Math.min(100, c.charge));
-            const barColor = pct > 50 ? '#22c55e' : (pct > 20 ? '#eab308' : '#ef4444');
-            ctx.fillStyle = barColor;
-            ctx.beginPath();
-            ctx.roundRect(-46, -16, (58 * pct) / 100, 32, 5);
-            ctx.fill();
+            if (showBatteryCharge) {
+                const pct = Math.max(0, Math.min(100, c.charge));
+                const barColor = pct > 50 ? '#22c55e' : (pct > 20 ? '#eab308' : '#ef4444');
+                ctx.fillStyle = barColor;
+                ctx.beginPath();
+                ctx.roundRect(-46, -16, (58 * pct) / 100, 32, 5);
+                ctx.fill();
 
-            // 電量百分比文字
-            drawuprightText(`${Math.round(pct)}%`, -17, 1, c.rotation, 'bold 14px "JetBrains Mono", sans-serif', '#ffffff');
+                // 電量百分比文字
+                drawuprightText(`${Math.round(pct)}%`, -17, 1, c.rotation, 'bold 14px "JetBrains Mono", sans-serif', '#ffffff');
+            } else {
+                drawuprightText(infiniteBattery ? '∞' : '1.5V', -17, 1, c.rotation, 'bold 13px "JetBrains Mono", sans-serif', '#94a3b8');
+            }
 
             ctx.restore();
 
@@ -1701,9 +1810,9 @@
 
             const b = c.burned ? 0 : c.brightness;
 
-            // 溫暖柔和光暈
+            // 溫暖柔和光暈（照亮範圍隨電壓與電流亮度持續擴大）
             if (b > 0.005) {
-                const maxRadius = 46 + Math.min(2.2, b) * 78;
+                const maxRadius = 46 + Math.min(8.5, b) * 68;
                 const grad = ctx.createRadialGradient(0, -16, 4, 0, -16, maxRadius);
                 if (b <= 0.2) {
                     const glowAlpha = 0.28 + (b / 0.2) * 0.45;
@@ -1719,9 +1828,10 @@
                     grad.addColorStop(0.45, 'rgba(250, 204, 21, 0.42)');
                     grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
                 } else {
+                    const superGlow = Math.min(1, 0.82 + (b - 1.15) * 0.06);
                     grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-                    grad.addColorStop(0.35, 'rgba(254, 249, 195, 0.85)');
-                    grad.addColorStop(0.7, 'rgba(250, 204, 21, 0.35)');
+                    grad.addColorStop(0.32, `rgba(254, 249, 195, ${superGlow})`);
+                    grad.addColorStop(0.68, `rgba(250, 204, 21, ${Math.min(0.65, 0.35 + (b - 1.15) * 0.05)})`);
                     grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
                 }
                 ctx.fillStyle = grad;
@@ -1730,13 +1840,14 @@
                 ctx.fill();
 
                 if (b > 1.2) {
-                    ctx.strokeStyle = 'rgba(254, 249, 195, 0.8)';
-                    ctx.lineWidth = 2.5;
+                    const rayLen = 52 + Math.min(160, (b - 1.2) * 26);
+                    ctx.strokeStyle = 'rgba(254, 249, 195, 0.85)';
+                    ctx.lineWidth = Math.min(4.5, 2.4 + (b - 1.2) * 0.35);
                     for (let k = 0; k < 8; k++) {
                         const ang = (k * Math.PI) / 4;
                         ctx.beginPath();
                         ctx.moveTo(Math.cos(ang) * 28, -16 + Math.sin(ang) * 28);
-                        ctx.lineTo(Math.cos(ang) * 56, -16 + Math.sin(ang) * 56);
+                        ctx.lineTo(Math.cos(ang) * rayLen, -16 + Math.sin(ang) * rayLen);
                         ctx.stroke();
                     }
                 }
@@ -2384,7 +2495,7 @@
             if (isPreview) ctx.setLineDash([8, 6]);
             ctx.stroke();
 
-            if (!isPreview && Math.abs(current) > 0.01) {
+            if (!isPreview && showCurrentFlow && Math.abs(current) > 0.01) {
                 const speed = Math.min(4.5, Math.abs(current) * 1.4);
                 const dir = current >= 0 ? 1 : -1;
                 const phase = ((flowOffset * speed * dir) % 24 + 24) % 24;
@@ -2734,9 +2845,11 @@
         });
 
         function applyFontScale() {
-            const panel = document.getElementById('physicsPanel');
-            if (panel) {
-                panel.style.zoom = fontScale;
+            // 同步調整根字級，讓所有按鈕、工具列與面板文字等比例放大縮小
+            document.documentElement.style.fontSize = `${(16 * (fontScale / 1.2)).toFixed(2)}px`;
+            const lbl = document.getElementById('fontScaleLabel');
+            if (lbl) {
+                lbl.textContent = `${Math.round(fontScale * 100)}%`;
             }
         }
 
@@ -2748,6 +2861,37 @@
         document.getElementById('fontUpBtn').addEventListener('click', () => {
             fontScale = Math.min(1.8, Math.round((fontScale + 0.1) * 10) / 10);
             applyFontScale();
+        });
+
+        // 實驗室設定下拉選單與開關控制
+        const settingsMenu = document.getElementById('settingsMenu');
+        const settingsBtn = document.getElementById('settingsBtn');
+        settingsBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            presetMenu.classList.add('hidden');
+            settingsMenu.classList.toggle('hidden');
+        });
+        settingsMenu.addEventListener('click', e => {
+            e.stopPropagation();
+        });
+        window.addEventListener('click', () => {
+            settingsMenu.classList.add('hidden');
+        });
+
+        document.getElementById('toggleShowBatteryCharge').addEventListener('change', e => {
+            showBatteryCharge = e.target.checked;
+        });
+        document.getElementById('toggleShowCurrentFlow').addEventListener('change', e => {
+            showCurrentFlow = e.target.checked;
+        });
+        document.getElementById('toggleInfiniteBattery').addEventListener('change', e => {
+            infiniteBattery = e.target.checked;
+        });
+        document.getElementById('toggleSuperBulb').addEventListener('change', e => {
+            superBulb = e.target.checked;
+        });
+        document.getElementById('toggleSuperMotor').addEventListener('change', e => {
+            superMotor = e.target.checked;
         });
 
         document.getElementById('clearBtn').addEventListener('click', () => {
@@ -2894,14 +3038,21 @@
 
             // 繪製左下角浮水印於截圖上
             eCtx.save();
-            eCtx.fillStyle = 'rgba(19, 23, 34, 0.78)';
+            const wmGrad = eCtx.createLinearGradient(14, outH - 54, 262, outH - 14);
+            wmGrad.addColorStop(0, '#fef3c7');
+            wmGrad.addColorStop(0.55, '#fde68a');
+            wmGrad.addColorStop(1, '#fcd34d');
+            eCtx.fillStyle = wmGrad;
+            eCtx.strokeStyle = '#d97706';
+            eCtx.lineWidth = 1.5;
             eCtx.beginPath();
             eCtx.roundRect(14, outH - 54, 248, 40, 10);
             eCtx.fill();
-            eCtx.fillStyle = '#e2e8f0';
+            eCtx.stroke();
+            eCtx.fillStyle = '#92400e';
             eCtx.font = '900 13px "Noto Sans TC", sans-serif';
-            eCtx.fillText('TC-Lab 電路實驗室', 24, outH - 36);
-            eCtx.fillStyle = '#94a3b8';
+            eCtx.fillText('BD-Lab+ 電路實驗室', 24, outH - 36);
+            eCtx.fillStyle = '#78350f';
             eCtx.font = '10px "Noto Sans TC", sans-serif';
             eCtx.fillText(new Date().toLocaleString('zh-TW'), 24, outH - 21);
             eCtx.restore();
@@ -2909,7 +3060,7 @@
             // 同步轉出 PNG DataURL，避免非同步 toBlob 失去點擊手勢權限或遭 iFrame 沙盒擋下
             const dataUrl = exportCanvas.toDataURL('image/png');
             const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-            const fileName = `TC-Lab-電路實驗-${ts}.png`;
+            const fileName = `BD-Lab-電路實驗-${ts}.png`;
 
             screenshotPreviewImg.src = dataUrl;
             screenshotDownloadLink.href = dataUrl;
@@ -3019,6 +3170,7 @@
 
         // 啟動預設基礎通路
         window.onload = () => {
+            resizeCanvas();
             applyFontScale();
             loadPreset('basic');
             requestAnimationFrame(renderLoop);
