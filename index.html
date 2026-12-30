@@ -226,7 +226,7 @@
             已產生實驗桌面截圖！
         </div>
 
-        <!-- 截圖預覽與手動下載視窗 (相容於預覽 iFrame 與行動裝置長按儲存) -->
+        <!-- 截圖預覽與手動下載視窗 (相容於 iPad 分享存到照片、長按儲存與電腦下載) -->
         <div id="screenshotModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#131722] border border-slate-600 rounded-2xl max-w-lg w-full p-4 shadow-2xl flex flex-col gap-3 text-slate-100">
                 <div class="flex items-center justify-between">
@@ -234,13 +234,18 @@
                     <button id="closeScreenshotModalBtn" class="tool-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">關閉</button>
                 </div>
                 <div class="rounded-xl overflow-hidden border border-slate-700 bg-black/40 flex items-center justify-center max-h-[55vh]">
-                    <img id="screenshotPreviewImg" alt="實驗桌面截圖" class="max-w-full max-h-[55vh] object-contain select-auto" />
+                    <img id="screenshotPreviewImg" alt="實驗桌面截圖" class="max-w-full max-h-[55vh] object-contain" style="-webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; touch-action: auto;" />
                 </div>
-                <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
-                    <span>若瀏覽器未自動下載，請點右側按鈕或長按圖片儲存</span>
-                    <a id="screenshotDownloadLink" download="BD-Lab-電路實驗.png" class="tool-btn shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
-                        下載圖片
-                    </a>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-400">
+                    <span>iPad 可點「存到照片／分享」或<strong class="text-slate-200">長按上方圖片</strong>儲存；檔案下載會存在「檔案 App」中</span>
+                    <div class="flex items-center justify-end gap-2 shrink-0">
+                        <button id="screenshotShareBtn" type="button" class="hidden tool-btn px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold shadow-md cursor-pointer">
+                            存到照片／分享
+                        </button>
+                        <a id="screenshotDownloadLink" download="BD-Lab-電路實驗.png" class="tool-btn px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-md cursor-pointer">
+                            下載檔案
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3148,26 +3153,42 @@
             eCtx.fillText(new Date().toLocaleString('zh-TW'), 24, outH - 21);
             eCtx.restore();
 
-            // 同步轉出 PNG DataURL，避免非同步 toBlob 失去點擊手勢權限或遭 iFrame 沙盒擋下
+            // 轉出 PNG DataURL 與 Blob，相容 iPad「存到照片／分享」、長按儲存與檔案下載
             const dataUrl = exportCanvas.toDataURL('image/png');
             const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
             const fileName = `BD-Lab-電路實驗-${ts}.png`;
 
-            screenshotPreviewImg.src = dataUrl;
-            screenshotDownloadLink.href = dataUrl;
-            screenshotDownloadLink.download = fileName;
-            screenshotModal.classList.remove('hidden');
-
-            try {
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            } catch (err) {
-                // 若受限於沙盒環境，使用者仍可直接從跳出的預覽視窗點擊「下載圖片」或長按儲存
+            const binStr = atob(dataUrl.split(',')[1]);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) {
+                bytes[i] = binStr.charCodeAt(i);
             }
+            const pngBlob = new Blob([bytes], { type: 'image/png' });
+            const pngFile = typeof File !== 'undefined' ? new File([pngBlob], fileName, { type: 'image/png' }) : null;
+
+            if (screenshotDownloadLink._blobUrl) {
+                URL.revokeObjectURL(screenshotDownloadLink._blobUrl);
+            }
+            const blobUrl = URL.createObjectURL(pngBlob);
+            screenshotDownloadLink._blobUrl = blobUrl;
+
+            screenshotPreviewImg.src = dataUrl;
+            screenshotDownloadLink.href = blobUrl;
+            screenshotDownloadLink.download = fileName;
+
+            const shareBtn = document.getElementById('screenshotShareBtn');
+            const canNativeShare = !!(pngFile && navigator.share && navigator.canShare && navigator.canShare({ files: [pngFile] }));
+            shareBtn.classList.toggle('hidden', !canNativeShare);
+            shareBtn.onclick = async () => {
+                if (!pngFile) return;
+                try {
+                    await navigator.share({ files: [pngFile], title: 'BD-Lab+ 電路實驗截圖' });
+                } catch (err) {
+                    // 使用者取消分享時不顯示錯誤
+                }
+            };
+
+            screenshotModal.classList.remove('hidden');
         });
 
         function loadPreset(name) {
